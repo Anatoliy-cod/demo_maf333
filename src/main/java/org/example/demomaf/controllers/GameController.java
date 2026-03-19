@@ -30,6 +30,9 @@ public class GameController {
         this.chatService = chatService;
     }
 
+
+
+
     @GetMapping("/create-game")
     public String showCreateForm() {
         return "create-game";
@@ -44,6 +47,8 @@ public class GameController {
         return "redirect:/game/" + game.getId();
     }
 
+
+
     @GetMapping("/game/{id}")
     public String showGame(@PathVariable Long id,
                            @AuthenticationPrincipal UserDetails currentUser,
@@ -57,7 +62,6 @@ public class GameController {
         String role = gameService.getPlayerRole(game, currentGamer);
         boolean isCurrentGamerAlive = gameService.isPlayerAlive(game, currentGamer);
 
-        // Візуальний таймер (не впливає на гру)
         long remainingSeconds = 0;
         GamePhase phase = game.getPhase();
         if (phase == GamePhase.DAY_TALK) {
@@ -101,7 +105,6 @@ public class GameController {
         try {
             gameService.joinGame(id, gamer);
         } catch (RuntimeException e) {
-            // Ігноруємо помилку
         }
         return "redirect:/game/" + id;
     }
@@ -123,7 +126,6 @@ public class GameController {
         try {
             gameService.performAction(id, actor, action, targetId);
         } catch (RuntimeException e) {
-            // Ігноруємо помилку
         }
         return "redirect:/game/" + id;
     }

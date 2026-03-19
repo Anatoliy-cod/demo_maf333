@@ -281,6 +281,9 @@ public class GameService {
         }
     }
 
+
+
+
     @Transactional
     public void processDayVote(Game game) {
         List<GameAction> votes = gameActionRepository.findByGameIdAndActionType(game.getId(), "VOTE");

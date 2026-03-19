@@ -31,6 +31,9 @@ public class ChatService {
         return result;
     }
 
+
+
+
     @Transactional(readOnly = true)
     public List<ChatMessageDTO> getLastMessages(Long gameId, int limit) {
         List<ChatMessage> messages = chatMessageRepository.findByGameIdOrderByIdDesc(gameId);
@@ -81,12 +84,14 @@ public class ChatService {
         chatMessageRepository.save(message);
     }
 
-    @Transactional
-    public void sendSystemMessage(Long gameId, String text) {
-        Game game = gameService.getGameById(gameId);
-        ChatMessage message = new ChatMessage(game, null, text);
-        chatMessageRepository.save(message);
-    }
+
+
+
+
+
+
+
+
 
     private ChatMessageDTO convertToDTO(ChatMessage message) {
         ChatMessageDTO dto = new ChatMessageDTO();

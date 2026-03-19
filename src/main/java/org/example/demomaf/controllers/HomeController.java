@@ -17,6 +17,11 @@ public class HomeController {
         this.gameService = gameService;
     }
 
+
+
+
+
+
     @GetMapping("/home")
     public String home(Model model) {
         List<Game> waitingGames = gameService.getWaitingGames();
