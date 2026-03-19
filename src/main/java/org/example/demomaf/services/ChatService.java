@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class ChatService {
@@ -37,7 +36,6 @@ public class ChatService {
         List<ChatMessage> messages = chatMessageRepository.findByGameIdOrderByIdDesc(gameId);
         List<ChatMessageDTO> result = new ArrayList<>();
 
-        // Беремо не більше ніж limit повідомлень
         int count = 0;
         for (ChatMessage msg : messages) {
             if (count >= limit) break;
@@ -45,7 +43,6 @@ public class ChatService {
             count++;
         }
 
-        // Розвертаємо список, щоб були від найстарішого до найновішого
         Collections.reverse(result);
         return result;
     }
@@ -54,7 +51,6 @@ public class ChatService {
     public void sendMessage(Long gameId, Gamer sender, String text) {
         Game game = gameService.getGameById(gameId);
         GamePhase phase = game.getPhase();
-
 
         PlayerInGame senderPig = null;
         for (PlayerInGame pig : game.getPlayers()) {
@@ -70,12 +66,10 @@ public class ChatService {
             throw new RuntimeException("Мертві не можуть писати в чат");
         }
 
-        // Перевірка: чи можна писати в цій фазі
         if (phase == GamePhase.DAY_VOTE || phase == GamePhase.NIGHT_ACTION) {
             throw new RuntimeException("У цій фазі не можна писати повідомлення");
         }
 
-        // Якщо нічне обговорення – тільки мафія (або дон) можуть писати
         if (phase == GamePhase.NIGHT_TALK) {
             String role = gameService.getPlayerRole(game, sender);
             if (!"MAFIA".equals(role) && !"DON".equals(role)) {
@@ -90,17 +84,21 @@ public class ChatService {
     @Transactional
     public void sendSystemMessage(Long gameId, String text) {
         Game game = gameService.getGameById(gameId);
-        ChatMessage message = new ChatMessage(game, null, text); // sender = null для системних
+        ChatMessage message = new ChatMessage(game, null, text);
         chatMessageRepository.save(message);
     }
 
     private ChatMessageDTO convertToDTO(ChatMessage message) {
         ChatMessageDTO dto = new ChatMessageDTO();
         dto.setId(message.getId());
-        dto.setSenderName(message.getSender() != null ? message.getSender().getLogin() : "Система");
+        if (message.getSender() != null) {
+            dto.setSenderName(message.getSender().getLogin());
+            dto.setSystem(false);
+        } else {
+            dto.setSenderName("Система");
+            dto.setSystem(true);
+        }
         dto.setText(message.getText());
-
-        dto.setSystem(message.getSender() == null);
         return dto;
     }
 }

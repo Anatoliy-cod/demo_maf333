@@ -88,20 +88,20 @@
         /* ===== Картка ===== */
         .form-card {
             position: relative;
-            max-width: 32rem;  /* трохи ширше */
+            max-width: 32rem;
             width: 90%;
             border: 1px solid #1f2937;
             background-color: rgba(11, 11, 12, 0.8);
             backdrop-filter: blur(8px);
             border-radius: 1.5rem;
-            padding: 3rem;  /* збільшено внутрішні відступи */
+            padding: 3rem;
             box-shadow: 0 0 0 1px rgba(31, 41, 55, 0.8);
             z-index: 10;
         }
 
         .form-title {
             font-family: 'Chakra Petch', sans-serif;
-            font-size: 3rem;  /* трохи більший */
+            font-size: 3rem;
             font-weight: 700;
             text-align: center;
             background: linear-gradient(to right, #39ff14, #39ff14, rgba(57, 255, 20, 0));
@@ -120,7 +120,7 @@
         }
 
         .input-group {
-            margin-bottom: 2rem;  /* більше відступів між полями */
+            margin-bottom: 2rem;
         }
 
         label {
@@ -140,9 +140,9 @@
             border: 1px solid #1f2937;
             background-color: rgba(0, 0, 0, 0.6);
             color: #f3f4f6;
-            border-radius: 0.75rem;  /* трохи більше скруглення */
-            padding: 1.2rem 1.5rem;  /* значно більший внутрішній відступ */
-            font-size: 1.1rem;  /* більший шрифт */
+            border-radius: 0.75rem;
+            padding: 1.2rem 1.5rem;
+            font-size: 1.1rem;
             outline: none;
             transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
             box-shadow: inset 0 0 0 1px rgba(31, 41, 55, 0.9);
@@ -188,7 +188,7 @@
             align-items: center;
             justify-content: center;
             gap: 0.75rem;
-            padding: 1.2rem 1.5rem;  /* більша кнопка */
+            padding: 1.2rem 1.5rem;
             border-radius: 0.75rem;
             font-weight: 600;
             font-size: 1.1rem;
@@ -247,7 +247,6 @@
         <p class="form-subtitle">Задайте параметри нової кімнати</p>
 
         <form method="post" th:action="@{/create-game}">
-            <!-- Назва кімнати -->
             <div class="input-group">
                 <label for="name">Назва кімнати</label>
                 <div class="input-wrapper">
@@ -257,7 +256,6 @@
                 </div>
             </div>
 
-            <!-- Кількість гравців -->
             <div class="input-group">
                 <label for="maxPlayers">Кількість гравців</label>
                 <div class="input-wrapper">

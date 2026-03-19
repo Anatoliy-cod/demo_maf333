@@ -1,49 +1,32 @@
 package org.example.demomaf.model;
 
 import jakarta.persistence.*;
-
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity//эта анотация говорит тчо эта сущность. по ней будет строится наша бд
-@Table(name = "games")//сама таблица будет называтся гейм(игры)
+@Entity
+@Table(name = "games")
 public class Game {
-    //гейм имеет ид которое устанавливается автоматически и
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)//ид устанавливается уникальным
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name;//название комнаты
-    private int maxPlayers;//максимальное количество игроков(на самом деле не максимальное а единственное)
-    private String winner;//поле виннер-говорит какая команнда победила
-    // єто поле вроде далее реализовівалось для указания кто победил мафия или мирніе
-
-    @Enumerated(EnumType.STRING)//эта анотация говорит хибернейт как сохранять енам в базе.
-    //в данном случае хранить как строку а не как число.
-
-
-
-    private GameStatus status;//статус игры
-
-
-
-    @ManyToOne//связь в табличке мени ту ван. много к 1
-    @JoinColumn(name = "creator_id")
-    private Gamer creator;//то есть тут мы говорим что много игр пренадлежит 1 создателю
-
-    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL)
-    //тут говорится-одна игра связана с многими игроками в игре. это хорошо
-    private List<PlayerInGame> players = new ArrayList<>();
-
-
-
+    private String name;
+    private int maxPlayers;
+    private String winner;
 
     @Enumerated(EnumType.STRING)
-    private GamePhase phase = GamePhase.DAY_TALK; // початкова фаза – день.разговор
-    //но это поле может мннятся. пока день телк.
+    private GameStatus status;
 
-    private LocalDateTime phaseEndTime;// время когда фаза закончится
+    @ManyToOne
+    @JoinColumn(name = "creator_id")
+    private Gamer creator;
+
+    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL)
+    private List<PlayerInGame> players = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    private GamePhase phase = GamePhase.DAY_TALK;
 
     public Game() {}
 
@@ -52,7 +35,6 @@ public class Game {
         this.maxPlayers = maxPlayers;
         this.creator = creator;
         this.status = GameStatus.WAITING;
-  ;
     }
 
     public Long getId() {
@@ -87,8 +69,6 @@ public class Game {
         this.status = status;
     }
 
-
-
     public Gamer getCreator() {
         return creator;
     }
@@ -111,14 +91,6 @@ public class Game {
 
     public void setPhase(GamePhase phase) {
         this.phase = phase;
-    }
-
-    public LocalDateTime getPhaseEndTime() {
-        return phaseEndTime;
-    }
-
-    public void setPhaseEndTime(LocalDateTime phaseEndTime) {
-        this.phaseEndTime = phaseEndTime;
     }
 
     public String getWinner() {

@@ -6,7 +6,6 @@
     <title th:text="'Гра: ' + ${game.name}">Гра: Нічна варта</title>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
     <style>
-        /* ========== Всі стилі залишаються без змін ========== */
         * {
             margin: 0;
             padding: 0;
@@ -124,7 +123,13 @@
             font-weight: 600;
         }
 
-        /* Таймер прибрали або можна залишити як статичний текст */
+        .timer {
+            color: #fbbf24;
+            font-weight: 600;
+            font-family: monospace;
+            font-size: 1.2rem;
+        }
+
         .alive-count {
             color: #9ca3af;
         }
@@ -410,7 +415,6 @@
             text-decoration: underline;
         }
 
-        /* Кнопка для перемикання фази (тільки для творця) */
         .next-phase-btn {
             margin-top: 1rem;
         }
@@ -440,16 +444,15 @@
 <div class="glow-accent-bottom"></div>
 
 <div class="game-container">
-    <!-- Верхня панель -->
     <header class="game-header">
         <h1 class="game-title" th:text="${game.name}">Нічна варта</h1>
         <div class="phase-info">
             <span class="phase" th:text="${phase}">День</span>
+            <span class="timer" th:text="${timer}">60</span>
             <span class="alive-count">Живих: <span th:text="${aliveCount}">12</span>/<span th:text="${game.maxPlayers}">16</span></span>
         </div>
     </header>
 
-    <!-- Блок перемоги (показується, якщо гра завершена) -->
     <div th:if="${gameFinished}" class="victory-overlay">
         <div class="victory-message">
             <h2 th:if="${winner == 'MAFIA'}" style="color: #ff4444;">🔥 МАФІЯ ПЕРЕМОГЛА! 🔥</h2>
@@ -459,9 +462,7 @@
         </div>
     </div>
 
-    <!-- Основний вміст (прихований, якщо гра завершена) -->
     <div th:if="${!gameFinished}" style="display: contents;">
-        <!-- Ліва колонка – список гравців -->
         <aside class="players-panel">
             <h2 class="panel-title">Гравці</h2>
             <ul class="players-list" id="players-list">
@@ -473,11 +474,9 @@
             </ul>
         </aside>
 
-        <!-- Центральна колонка – чат -->
         <main class="chat-panel">
             <h2 class="panel-title">Кімната</h2>
 
-            <!-- Блок для статусу WAITING (очікування) -->
             <div th:if="${game.status.name() == 'WAITING'}">
                 <div class="waiting-message">
                     <p>⏳ Гра ще не почалася. Очікуємо гравців...</p>
@@ -486,33 +485,26 @@
                 </div>
             </div>
 
-            <!-- Блок для статусу ACTIVE (гра триває) -->
             <div th:if="${game.status.name() == 'ACTIVE'}" style="display: flex; flex-direction: column; height: 100%;">
-                <div class="chat-messages" id="chat-messages">
-                    <!-- Повідомлення будуть додані JavaScript'ом -->
-                </div>
+                <div class="chat-messages" id="chat-messages"></div>
 
-                <!-- Поле вводу показуємо тільки якщо гравець живий і фаза дозволяє -->
                 <form id="chat-form" class="chat-input-area" th:if="${(phase == 'DAY_TALK' or phase == 'NIGHT_TALK') and currentGamerAlive}">
                     <input type="text" id="chat-input" class="chat-input" placeholder="Написати повідомлення..." required>
                     <button type="submit" class="chat-send-btn">➤</button>
                 </form>
 
-                <!-- Повідомлення-підказки для фаз, де писати заборонено -->
                 <div th:if="${phase == 'DAY_VOTE'}" style="color: #fbbf24; text-align: center; padding: 0.5rem;">
                     ⏳ Зараз голосування. Оберіть гравця та натисніть кнопку.
                 </div>
                 <div th:if="${phase == 'NIGHT_ACTION'}" style="color: #fbbf24; text-align: center; padding: 0.5rem;">
                     🌙 Тривають нічні дії. Чат закрито.
                 </div>
-                <!-- Повідомлення для мертвих гравців -->
                 <div th:if="${!currentGamerAlive}" style="color: #9ca3af; text-align: center; padding: 0.5rem;">
                     💀 Ви мертві. Ви можете тільки спостерігати.
                 </div>
             </div>
         </main>
 
-        <!-- Права колонка – дії -->
         <aside class="actions-panel">
             <h2 class="panel-title">Дії</h2>
 
@@ -524,12 +516,10 @@
             </div>
 
             <div th:if="${game.status.name() == 'ACTIVE'}">
-                <!-- Якщо гравець мертвий, показуємо тільки повідомлення -->
                 <div th:if="${!currentGamerAlive}" style="color: #9ca3af; text-align: center; padding: 1rem;">
                     💀 Ви мертві. Ви не можете виконувати дії.
                 </div>
 
-                <!-- Якщо гравець живий, показуємо кнопки дій -->
                 <div th:if="${currentGamerAlive}">
                     <form method="post" th:action="@{'/game/' + ${game.id} + '/action'}">
                         <select name="targetId" class="player-select" th:if="${phase == 'DAY_VOTE' or phase == 'NIGHT_ACTION'}">
@@ -548,7 +538,6 @@
                     </form>
                 </div>
 
-                <!-- Кнопка перемикання фази (тільки для творця) -->
                 <div class="next-phase-btn" th:if="${isCreator}">
                     <form th:action="@{'/game/' + ${game.id} + '/next-phase'}" method="post">
                         <button type="submit" class="action-btn primary">⏩ Наступна фаза</button>
@@ -563,24 +552,28 @@
     </div>
 </div>
 
-<!-- Приховані поля з даними від сервера (для JavaScript) -->
 <input type="hidden" id="gameId" th:value="${game.id}">
 <input type="hidden" id="gameStatus" th:value="${game.status.name()}">
+<input type="hidden" id="initialTimer" th:value="${timer}">
+<input type="hidden" id="currentPhase" th:value="${phase}">
 
 <script>
     console.log('Скрипт почав роботу');
 
-    // Зчитуємо дані з прихованих полів
     const gameId = document.getElementById('gameId').value;
     const gameStatus = document.getElementById('gameStatus').value;
+    const initialTimer = parseInt(document.getElementById('initialTimer').value);
+    const currentPhase = document.getElementById('currentPhase').value;
 
     console.log('gameId =', gameId);
     console.log('gameStatus =', gameStatus);
+    console.log('initialTimer =', initialTimer);
+    console.log('currentPhase =', currentPhase);
 
-    // Глобальні змінні
     let lastMessageId = 0;
+    let totalSeconds = initialTimer;
+    let lastKnownPhase = currentPhase;
 
-    // Функції для чату
     function loadInitialMessages() {
         fetch(`/api/game/${gameId}/chat?afterId=0`)
             .then(response => response.json())
@@ -619,7 +612,6 @@
         chatDiv.scrollTop = chatDiv.scrollHeight;
     }
 
-    // Відправка повідомлення
     document.getElementById('chat-form')?.addEventListener('submit', function(e) {
         e.preventDefault();
         const input = document.getElementById('chat-input');
@@ -641,10 +633,34 @@
             .catch(err => console.error('Помилка fetch:', err));
     });
 
-    // Запуск
+    function updateTimer() {
+        const timerElement = document.querySelector('.timer');
+        if (!timerElement) return;
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        timerElement.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        if (totalSeconds > 0) totalSeconds--;
+    }
+
+    function checkPhase() {
+        fetch(`/api/game/${gameId}/phase`)
+            .then(response => response.text())
+            .then(newPhase => {
+                if (newPhase !== lastKnownPhase) {
+                    console.log('Фаза змінилася, перезавантаження...');
+                    location.reload();
+                }
+            })
+            .catch(err => console.error('Помилка перевірки фази:', err));
+    }
+
     if (gameStatus === 'ACTIVE') {
         loadInitialMessages();
         setInterval(loadNewMessages, 3000);
+        setInterval(updateTimer, 1000);
+        setInterval(checkPhase, 2000);
+    } else {
+        setInterval(updateTimer, 1000);
     }
 
     console.log('Скрипт завершено');

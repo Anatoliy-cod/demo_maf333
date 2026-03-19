@@ -89,7 +89,6 @@
         <td th:text="${game.status}">WAITING</td>
         <td th:text="${game.players.size()}">0</td>
         <td>
-            <!-- Кнопка завершення гри, якщо вона ще не завершена -->
             <form th:if="${game.status != 'FINISHED'}" th:action="@{'/admin/games/finish/' + ${game.id}}" method="post">
                 <button type="submit">🏁 Завершити</button>
             </form>

@@ -21,13 +21,11 @@ public class AdminInitController {
 
     @GetMapping("/create-admin")
     public String createAdmin() {
-        // Перевіряємо, чи вже є admin
         Gamer admin = gamerService.findByLogin("admin");
         if (admin != null) {
             return "Адмін вже існує!";
         }
 
-        // Створюємо нового гравця
         gamerService.addGamer("admin", passwordEncoder.encode("admin"));
         admin = gamerService.findByLogin("admin");
         admin.setAdmin(true);

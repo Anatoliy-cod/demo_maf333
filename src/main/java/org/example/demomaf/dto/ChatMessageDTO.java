@@ -1,13 +1,10 @@
 package org.example.demomaf.dto;
 
-import java.time.LocalDateTime;
-
 public class ChatMessageDTO {
     private Long id;
-    private String senderName; // логін відправника
+    private String senderName;
     private String text;
-
-    private boolean system; // чи системне повідомлення
+    private boolean system;
 
     public Long getId() {
         return id;
@@ -32,8 +29,6 @@ public class ChatMessageDTO {
     public void setText(String text) {
         this.text = text;
     }
-
-
 
     public boolean isSystem() {
         return system;

@@ -6,7 +6,6 @@
     <title th:text="'Гра: ' + ${game.name}">Гра: Назва</title>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
     <style>
-        /* ===== Скидання стилів ===== */
         *,
         *::before,
         *::after {
@@ -37,7 +36,6 @@
             color: #fff;
         }
 
-        /* ===== Фонові ефекти ===== */
         .background-layer {
             position: relative;
             min-height: 100vh;
@@ -86,7 +84,6 @@
             border-radius: 9999px;
         }
 
-        /* ===== Картка гри ===== */
         .game-card {
             position: relative;
             max-width: 40rem;
@@ -288,7 +285,6 @@
             border-color: #39ff14;
         }
 
-        /* ===== Адаптивність ===== */
         @media (max-width: 480px) {
             .game-card {
                 padding: 1.5rem;
@@ -317,14 +313,12 @@
     <div class="game-card">
         <h1 class="game-title" th:text="${game.name}">Назва гри</h1>
 
-        <!-- Бейдж статусу -->
         <div th:if="${game.status != null}" style="text-align: center;">
             <span th:if="${game.status.name() == 'WAITING'}" class="status-badge status-waiting">🕒 В очікуванні гравців</span>
             <span th:if="${game.status.name() == 'ACTIVE'}" class="status-badge status-active">⚡ Гра триває</span>
             <span th:if="${game.status.name() == 'FINISHED'}" class="status-badge status-finished">🏁 Гра завершена</span>
         </div>
 
-        <!-- Інформація про гру -->
         <div class="game-info">
             <div class="info-row">
                 <span class="info-label">Гравці</span>
@@ -338,14 +332,12 @@
             </div>
         </div>
 
-        <!-- Кнопка виходу (якщо гра ще не почалася) -->
         <div th:if="${game.status.name() == 'WAITING'}">
             <form th:action="@{'/game/' + ${game.id} + '/leave'}" method="post">
                 <button type="submit" class="leave-button">✕ Вийти з гри</button>
             </form>
         </div>
 
-        <!-- Список гравців -->
         <div class="players-section">
             <h2 class="players-title">Гравці в кімнаті</h2>
             <ul class="players-list" th:if="${not #lists.isEmpty(game.players)}">
@@ -359,18 +351,14 @@
             <p th:if="${#lists.isEmpty(game.players)}" style="color: #9ca3af; text-align: center;">Поки немає гравців</p>
         </div>
 
-        <!-- Повідомлення для статусу очікування -->
         <div th:if="${game.status.name() == 'WAITING'}" class="auto-start-message">
             ⏳ Гра почнеться автоматично, як тільки набереться <strong th:text="${game.maxPlayers}"></strong> гравців.
         </div>
 
-        <!-- Повідомлення для активного статусу -->
         <div th:if="${game.status.name() == 'ACTIVE'}" class="active-message">
             🔥 Гра вже триває! Стежте за подіями.
-            <!-- Тут пізніше буде ігровий інтерфейс -->
         </div>
 
-        <!-- Кнопка повернення -->
         <a href="/home" class="back-link">← На головну</a>
     </div>
 </div>

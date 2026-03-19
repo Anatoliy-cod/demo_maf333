@@ -4,20 +4,21 @@ import org.example.demomaf.Repositorion.ChatMessageRepository;
 import org.example.demomaf.Repositorion.PlayerInGameRepository;
 import org.example.demomaf.dto.PlayerInfo;
 import org.example.demomaf.model.*;
-import org.example.demomaf.repo.GameActionRepository;
-import org.example.demomaf.repo.GameRepository;
+import org.example.demomaf.Repositorion.GameActionRepository;
+import org.example.demomaf.Repositorion.GameRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.*;
 
 @Service
 public class GameService {
-    // говорим что без репощиториев код не работает
+
     private final GameRepository gameRepository;
     private final PlayerInGameRepository playerInGameRepository;
     private final GameActionRepository gameActionRepository;
     private final ChatMessageRepository chatMessageRepository;
-    //добавляем обьекты репозиториев что бы пользоватся их методами
+
     public GameService(GameRepository gameRepository,
                        PlayerInGameRepository playerInGameRepository,
                        GameActionRepository gameActionRepository,
@@ -27,25 +28,19 @@ public class GameService {
         this.gameActionRepository = gameActionRepository;
         this.chatMessageRepository = chatMessageRepository;
     }
-    //метод создания игры
-    @Transactional
-    public Game createGame(String name, int maxPlayers, Gamer creator) {//метод принимает от фронтенда
-        //имя количество игроков и креатора
-        Game game = new Game(name, maxPlayers, creator);//создается новая игра в бд
-        PlayerInGame pig = new PlayerInGame(creator, game);//создается новый игрок в игре в бд
-        game.getPlayers().add(pig);//ТУТ ПОВЫШЕНОЕ ВНИМЕНИЕ
-        return gameRepository.save(game);//сохранить игру
-    }
-    //game.getPlayers() возвращает список (List<PlayerInGame>), который находится
-    // внутри объекта Game и представляет всех игроков, участвующих в этой игре.
 
-    //add(pig) добавляет в этот список нового игрока — объект PlayerInGame,
-    // который мы только что создали, связав создателя (creator) с игрой (game).
+    @Transactional
+    public Game createGame(String name, int maxPlayers, Gamer creator) {
+        Game game = new Game(name, maxPlayers, creator);
+        PlayerInGame pig = new PlayerInGame(creator, game);
+        game.getPlayers().add(pig);
+        return gameRepository.save(game);
+    }
 
     public List<Game> getWaitingGames() {
         return gameRepository.findByStatus(GameStatus.WAITING);
     }
-    //метод возвращает игру по ид
+
     public Game getGameById(Long id) {
         Optional<Game> opt = gameRepository.findById(id);
         if (opt.isEmpty()) {
@@ -55,45 +50,35 @@ public class GameService {
     }
 
     @Transactional
-    public void joinGame(Long gameId, Gamer gamer) { //метод присоеденения к игре
-        //принимает ид игры и  оббект геймера
-        Game game = getGameById(gameId);//получить обьект игры по ид
+    public void joinGame(Long gameId, Gamer gamer) {
+        Game game = getGameById(gameId);
 
         if (game.getStatus() != GameStatus.WAITING) {
             throw new RuntimeException("Гра вже почалася або завершилася");
-        }//если статус не вейтинг выкинуть ошибку
-
-
-
-
+        }
 
         if (game.getPlayers().size() >= game.getMaxPlayers()) {
             throw new RuntimeException("Гра вже повна");
-        }//если игроков больше чем количемтво игроков или равно сказать что игра полная
+        }
 
-
-//этот цыкл проверяет не пытается ли присоеденится игрок к игре в которой он уже присоеденен
-        boolean alreadyIn = false;//по умочанию ты не в игре
-        for (PlayerInGame p : game.getPlayers()) {//тут проверь меня я так понимаю взять лист игроков в игре
-            //для конкретной игры и взять всех игроков  этой игре
-            if (p.getGamer().getId().equals(gamer.getId())) {//если ид игрока в игре совпадает с чем? обьясни как работает метож
+        boolean alreadyIn = false;
+        for (PlayerInGame p : game.getPlayers()) {
+            if (p.getGamer().getId().equals(gamer.getId())) {
                 alreadyIn = true;
-                break; // можна вийти з циклу, бо вже знайшли
+                break;
             }
         }
         if (alreadyIn) {
             throw new RuntimeException("Ви вже в цій грі");
         }
 
-
-        PlayerInGame pig = new PlayerInGame(gamer, game);// создать обьект плеер ин гейм
-        game.getPlayers().add(pig);//добавить плеер ин гейма в бд
+        PlayerInGame pig = new PlayerInGame(gamer, game);
+        game.getPlayers().add(pig);
 
         if (game.getPlayers().size() == game.getMaxPlayers()) {
             assignRoles(game);
             game.setStatus(GameStatus.ACTIVE);
             game.setPhase(GamePhase.DAY_TALK);
-
         }
     }
 
@@ -117,27 +102,21 @@ public class GameService {
             throw new RuntimeException("Вас немає в цій грі");
         }
 
-        game.getPlayers().remove(playerToRemove);//видаляє знайдений запис зі списку гравців усередині об'єкта
-        // Game. Це потрібно для узгодженості об'єктної моделі.
-        playerInGameRepository.delete(playerToRemove);//playerInGameRepository.delete(playerToRemove) – фізично видаляє
-        // запис із таблиці players_in_game у базі даних.
+        game.getPlayers().remove(playerToRemove);
+        playerInGameRepository.delete(playerToRemove);
 
-
-        //Обробка випадку, коли виходить творець гри
         if (game.getCreator().getId().equals(gamer.getId())) {
             if (game.getPlayers().isEmpty()) {
                 gameRepository.delete(game);
                 return;
             } else {
                 game.setCreator(game.getPlayers().get(0).getGamer());
-                //кщо інші гравці є, то призначаємо нового творця – першого гравця зі списку:
             }
         }
 
         gameRepository.save(game);
     }
-    //ТУТ огромные вопросы!
-    //этот метод нужен что бы в руме сдева показывать всех инроков их имя живи они или нет. креаторы или нет
+
     public List<PlayerInfo> getPlayersInfo(Game game, Gamer currentGamer) {
         List<PlayerInfo> result = new ArrayList<>();
         for (PlayerInGame pig : game.getPlayers()) {
@@ -151,15 +130,14 @@ public class GameService {
         return result;
     }
 
-    public int getAliveCount(Game game) {//на вход метод принимает игру
-        int count = 0;//сначал каунт установлен 0
-        for (PlayerInGame pig : game.getPlayers()) {//для кожного обьекта плеер ин гейма списка плеер ин гейм(гетплеерс)
-            //поле выще это взять каждого плеер ин гейма :для каждого игрока в игре
-            if (pig.isAlive()) {//если он живой увеличить счетчик
+    public int getAliveCount(Game game) {
+        int count = 0;
+        for (PlayerInGame pig : game.getPlayers()) {
+            if (pig.isAlive()) {
                 count++;
             }
         }
-        return count;//вернуть сколько осталосб живих
+        return count;
     }
 
     public String getPlayerRole(Game game, Gamer gamer) {
@@ -177,8 +155,7 @@ public class GameService {
         }
         return "невідомо";
     }
-//еревірка: цикл проходить по всіх записах, шукаючи той, де pig.getGamer().getId() збігається з gamer.getId().
-// Якщо знайдено, метод одразу повертає значення pig.isAlive().
+
     public boolean isPlayerAlive(Game game, Gamer gamer) {
         for (PlayerInGame pig : game.getPlayers()) {
             if (pig.getGamer().getId().equals(gamer.getId())) {
@@ -192,7 +169,6 @@ public class GameService {
     public void performAction(Long gameId, Gamer actor, String action, Long targetId) {
         Game game = getGameById(gameId);
 
-        // Пошук actorPig циклом
         PlayerInGame actorPig = null;
         for (PlayerInGame p : game.getPlayers()) {
             if (p.getGamer().getId().equals(actor.getId())) {
@@ -212,7 +188,6 @@ public class GameService {
             if (game.getPhase() != GamePhase.DAY_VOTE) {
                 throw new RuntimeException("Голосувати можна тільки під час фази голосування");
             }
-            // Пошук targetPig циклом
             PlayerInGame targetPig = null;
             for (PlayerInGame p : game.getPlayers()) {
                 if (p.getGamer().getId().equals(targetId)) {
@@ -233,7 +208,6 @@ public class GameService {
             if (game.getPhase() != GamePhase.NIGHT_ACTION) {
                 throw new RuntimeException("Вбивати можна тільки під час нічних дій");
             }
-            // Пошук targetPig циклом
             PlayerInGame targetPig = null;
             for (PlayerInGame p : game.getPlayers()) {
                 if (p.getGamer().getId().equals(targetId)) {
@@ -258,13 +232,11 @@ public class GameService {
                 throw new RuntimeException("Перевіряти можна тільки під час нічних дій");
             }
 
-            // Перевірка, чи шериф уже робив перевірку цієї ночі
             List<GameAction> existingChecks = gameActionRepository.findByGameIdAndActionTypeAndActor(game.getId(), "CHECK", actorPig);
             if (!existingChecks.isEmpty()) {
                 throw new RuntimeException("Ви вже перевіряли цієї ночі");
             }
 
-            // Пошук targetPig циклом
             PlayerInGame targetPig = null;
             for (PlayerInGame p : game.getPlayers()) {
                 if (p.getGamer().getId().equals(targetId)) {
@@ -294,7 +266,6 @@ public class GameService {
             if (game.getPhase() != GamePhase.NIGHT_ACTION) {
                 throw new RuntimeException("Лікувати можна тільки під час нічних дій");
             }
-            // Пошук targetPig циклом
             PlayerInGame targetPig = null;
             for (PlayerInGame p : game.getPlayers()) {
                 if (p.getGamer().getId().equals(targetId)) {
@@ -309,7 +280,7 @@ public class GameService {
             gameActionRepository.save(healAction);
         }
     }
-    //тут тоже желательно подробно разобрать как работает
+
     @Transactional
     public void processDayVote(Game game) {
         List<GameAction> votes = gameActionRepository.findByGameIdAndActionType(game.getId(), "VOTE");
@@ -317,11 +288,9 @@ public class GameService {
             return;
         }
 
-
         PlayerInGame eliminated = null;
         int maxVotes = 0;
 
-        // Для кожного гравця рахуємо, скільки разів його обрали
         for (PlayerInGame player : game.getPlayers()) {
             int count = 0;
             for (GameAction vote : votes) {
@@ -338,7 +307,7 @@ public class GameService {
         if (eliminated != null) {
             eliminated.setAlive(false);
             playerInGameRepository.saveAndFlush(eliminated);
-            sendSystemMessage(game.getId(), eliminated.getGamer().getLogin() + " виггнаний голосуванням.");
+            sendSystemMessage(game.getId(), eliminated.getGamer().getLogin() + " вигнаний голосуванням.");
             checkVictory(game);
         }
 
@@ -351,7 +320,6 @@ public class GameService {
         List<GameAction> heals = gameActionRepository.findByGameIdAndActionType(game.getId(), "HEAL");
         List<GameAction> checks = gameActionRepository.findByGameIdAndActionType(game.getId(), "CHECK");
 
-        // Обробка вбивств
         for (GameAction kill : kills) {
             boolean isHealed = false;
             for (GameAction heal : heals) {
@@ -368,7 +336,7 @@ public class GameService {
         }
 
         for (GameAction check : checks) {
-            String result = check.getResult(); // "MAFIA" або "CITIZEN"
+            String result = check.getResult();
             String targetName = check.getTarget().getGamer().getLogin();
             String message;
             if (result.equals("MAFIA")) {
@@ -378,7 +346,7 @@ public class GameService {
             }
             sendSystemMessage(game.getId(), message);
         }
-        // Видаляємо всі нічні дії
+
         gameActionRepository.deleteAll(kills);
         gameActionRepository.deleteAll(heals);
         gameActionRepository.deleteAll(checks);
@@ -407,13 +375,13 @@ public class GameService {
         if (mafiaCount == 0) {
             game.setStatus(GameStatus.FINISHED);
             game.setWinner("CITIZEN");
-            sendSystemMessage(game.getId(), " Гра завершена! Мирні перемогли!");
+            sendSystemMessage(game.getId(), "Гра завершена! Мирні перемогли!");
             gameRepository.save(game);
             return true;
         } else if (mafiaCount >= citizenCount) {
             game.setStatus(GameStatus.FINISHED);
             game.setWinner("MAFIA");
-            sendSystemMessage(game.getId(), " Гра завершена! Мафія перемогла!");
+            sendSystemMessage(game.getId(), "Гра завершена! Мафія перемогла!");
             gameRepository.save(game);
             return true;
         }
@@ -431,14 +399,14 @@ public class GameService {
         GamePhase currentPhase = game.getPhase();
         if (currentPhase == GamePhase.DAY_TALK) {
             game.setPhase(GamePhase.DAY_VOTE);
-            sendSystemMessage(game.getId(), "Час обговорення закінчився. Розпочато голосування!!!!");
+            sendSystemMessage(game.getId(), "Час обговорення закінчився. Розпочато голосування!");
         } else if (currentPhase == GamePhase.DAY_VOTE) {
             processDayVote(game);
             if (game.getStatus() == GameStatus.FINISHED) {
                 return;
             }
             game.setPhase(GamePhase.NIGHT_TALK);
-            sendSystemMessage(game.getId(), "День закінчився. Настає ніч.... І мафія прокидається...");
+            sendSystemMessage(game.getId(), "День закінчився. Настає ніч. Мафія прокидається...");
         } else if (currentPhase == GamePhase.NIGHT_TALK) {
             game.setPhase(GamePhase.NIGHT_ACTION);
             sendSystemMessage(game.getId(), "Мафія, час зробити свій вибір!");
@@ -500,6 +468,7 @@ public class GameService {
             players.get(i).setRole(roles.get(i));
         }
     }
+
     @Transactional(readOnly = true)
     public List<Game> findAllGames() {
         return gameRepository.findAll();
@@ -512,5 +481,4 @@ public class GameService {
         game.setWinner("ADMIN_FINISHED");
         gameRepository.save(game);
     }
-
 }

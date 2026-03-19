@@ -1,32 +1,18 @@
 package org.example.demomaf.model;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
-//для начала мы описываем сущность что будет сохранятся в бд. Какие поля в таблице будут
-//и какие у них будут названия
+
 @Entity
 public class Gamer {
     @Id
-    @GeneratedValue//говорим что первичным ключем будет поле ид значение которого будет генерится само
+    @GeneratedValue
     private Long id;
 
-    //далее так же описываем поля.
     private String login;
-
-
     private String password;
-
-
-
-
-    private boolean admin = false;//первоначально у каждого игрока в табоичке поле где указано тру
-    //или фолс. Изначально у всех игроков фолс. Если тру то игрок админ
-
-
-
-
-
-
+    private boolean admin = false;
 
     public Long getId() {
         return id;

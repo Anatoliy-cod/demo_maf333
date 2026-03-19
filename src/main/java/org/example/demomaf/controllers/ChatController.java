@@ -26,14 +26,12 @@ public class ChatController {
         this.gameService = gameService;
     }
 
-    // Отримання нових повідомлень
     @GetMapping
     public List<ChatMessageDTO> getMessages(@PathVariable Long gameId,
                                             @RequestParam(required = false, defaultValue = "0") Long afterId) {
         return chatService.getMessages(gameId, afterId);
     }
 
-    // Відправка повідомлення
     @PostMapping
     public void sendMessage(@PathVariable Long gameId,
                             @RequestParam String text,
@@ -41,6 +39,4 @@ public class ChatController {
         Gamer sender = gamerService.findByLogin(currentUser.getUsername());
         chatService.sendMessage(gameId, sender, text);
     }
-
-
 }

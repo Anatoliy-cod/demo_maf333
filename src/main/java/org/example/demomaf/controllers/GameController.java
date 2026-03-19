@@ -3,6 +3,7 @@ package org.example.demomaf.controllers;
 import org.example.demomaf.dto.ChatMessageDTO;
 import org.example.demomaf.dto.PlayerInfo;
 import org.example.demomaf.model.Game;
+import org.example.demomaf.model.GamePhase;
 import org.example.demomaf.model.GameStatus;
 import org.example.demomaf.model.Gamer;
 import org.example.demomaf.services.ChatService;
@@ -13,9 +14,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
@@ -54,21 +53,24 @@ public class GameController {
 
         List<PlayerInfo> players = gameService.getPlayersInfo(game, currentGamer);
         List<ChatMessageDTO> messages = chatService.getLastMessages(game.getId(), 50);
-        // тут вопрос нужна ли ета шляпа что выще
         long aliveCount = gameService.getAliveCount(game);
         String role = gameService.getPlayerRole(game, currentGamer);
         boolean isCurrentGamerAlive = gameService.isPlayerAlive(game, currentGamer);
 
+        // Візуальний таймер (не впливає на гру)
         long remainingSeconds = 0;
-        if (game.getPhaseEndTime() != null) {
-
-            //с ендтаймом времени огромнейшое внимани!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-            remainingSeconds = java.time.Duration.between(LocalDateTime.now(), game.getPhaseEndTime()).getSeconds();
-            if (remainingSeconds < 0) remainingSeconds = 0;
-
-            model.addAttribute("isCreator", game.getCreator().getId().equals(currentGamer.getId()));
+        GamePhase phase = game.getPhase();
+        if (phase == GamePhase.DAY_TALK) {
+            remainingSeconds = 60;
+        } else if (phase == GamePhase.DAY_VOTE) {
+            remainingSeconds = 30;
+        } else if (phase == GamePhase.NIGHT_TALK) {
+            remainingSeconds = 30;
+        } else if (phase == GamePhase.NIGHT_ACTION) {
+            remainingSeconds = 30;
         }
 
+        model.addAttribute("isCreator", game.getCreator().getId().equals(currentGamer.getId()));
         model.addAttribute("game", game);
         model.addAttribute("players", players);
         model.addAttribute("messages", messages);
@@ -99,7 +101,7 @@ public class GameController {
         try {
             gameService.joinGame(id, gamer);
         } catch (RuntimeException e) {
-            // Ігноруємо помилку (наприклад, гравець вже в грі)
+            // Ігноруємо помилку
         }
         return "redirect:/game/" + id;
     }
@@ -121,7 +123,7 @@ public class GameController {
         try {
             gameService.performAction(id, actor, action, targetId);
         } catch (RuntimeException e) {
-            // Можна додати логування або ігнорувати
+            // Ігноруємо помилку
         }
         return "redirect:/game/" + id;
     }
@@ -132,10 +134,8 @@ public class GameController {
         Game game = gameService.getGameById(id);
         Gamer gamer = gamerService.findByLogin(currentUser.getUsername());
 
-        // Перевіряємо, чи поточний гравець є творцем (навіть якщо мертвий)
         if (!game.getCreator().getId().equals(gamer.getId())) {
             return "redirect:/game/" + id;
-
         }
 
         gameService.advancePhase(game);

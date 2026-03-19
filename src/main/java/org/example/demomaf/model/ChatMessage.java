@@ -2,7 +2,6 @@ package org.example.demomaf.model;
 
 import jakarta.persistence.*;
 
-
 @Entity
 @Table(name = "chat_messages")
 public class ChatMessage {
@@ -16,20 +15,16 @@ public class ChatMessage {
 
     @ManyToOne
     @JoinColumn(name = "sender_id")
-    private Gamer sender; // може бути null для системних повідомлень
+    private Gamer sender;
 
     private String text;
 
-
-
-    // Конструктори
     public ChatMessage() {}
 
     public ChatMessage(Game game, Gamer sender, String text) {
         this.game = game;
         this.sender = sender;
         this.text = text;
-
     }
 
     public Long getId() {
@@ -63,5 +58,4 @@ public class ChatMessage {
     public void setText(String text) {
         this.text = text;
     }
-
 }

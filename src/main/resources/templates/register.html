@@ -281,7 +281,6 @@
             background: linear-gradient(to right, transparent, #1f2937, rgba(31, 41, 55, 0));
         }
 
-        /* Стиль для повідомлення про помилку */
         .error-message {
             color: #ff6b6b;
             background-color: rgba(255, 0, 0, 0.1);
@@ -443,7 +442,6 @@
             color: #6b7280;
         }
 
-        /* ===== Адаптивність ===== */
         @media (max-width: 992px) {
             .header-container {
                 padding: 2.5rem 1.25rem;
@@ -520,13 +518,11 @@
                     <div class="accent-divider"></div>
                 </div>
 
-                <!-- Блок для виведення помилки -->
                 <div th:if="${error}" class="error-message">
                     <p th:text="${error}">Повідомлення про помилку</p>
                 </div>
 
                 <form method="post" th:action="@{/register}" class="registration-form">
-                    <!-- Поле Login -->
                     <div class="input-group-login">
                         <label for="login" class="label-login">Логін</label>
                         <div class="input-wrapper-login">
@@ -538,7 +534,6 @@
                         </div>
                     </div>
 
-                    <!-- Поле Password -->
                     <div class="input-group-password">
                         <label for="password" class="label-password">Пароль</label>
                         <div class="input-wrapper-password">
@@ -550,12 +545,10 @@
                         </div>
                     </div>
 
-                    <!-- Кнопка реєстрації -->
                     <button type="submit" class="primary-submit-button">
                         Зареєструватися
                     </button>
 
-                    <!-- Посилання на вхід -->
                     <div class="helper-links-row">
                         <a href="/login" class="helper-link-login">
                             Вже маєте акаунт? Увійдіть
@@ -564,7 +557,6 @@
                 </form>
             </div>
 
-            <!-- Нотатка безпеки -->
             <div class="security-note">
                 <img alt="Secure" width="16" height="16"
                      src="https://api.iconify.design/lucide-shield-check.svg?color=%235ac18e" />

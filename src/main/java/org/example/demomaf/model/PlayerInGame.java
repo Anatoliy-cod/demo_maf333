@@ -11,15 +11,14 @@ public class PlayerInGame {
 
     @ManyToOne
     @JoinColumn(name = "gamer_id", nullable = false)
-    private Gamer gamer;  //говорим что в табоице есть оле геймер ид
-    //которое будет получать первичный ключ из таблицы геймер
+    private Gamer gamer;
 
     @ManyToOne
     @JoinColumn(name = "game_id", nullable = false)
-    private Game game; //тоже но из таблицы гейм
+    private Game game;
 
-    private boolean isAlive = true; //так же есть поле жив игрок или нет. по умолчанию жив
-    private String role;//и роль
+    private boolean isAlive = true;
+    private String role;
 
     public PlayerInGame() {}
 

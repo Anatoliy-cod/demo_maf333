@@ -7,7 +7,6 @@
     <title>Лобі • Мафія Онлайн</title>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
     <style>
-        /* ===== Скидання стилів ===== */
         *,
         *::before,
         *::after {
@@ -38,7 +37,6 @@
             color: #fff;
         }
 
-        /* ===== Фонові ефекти ===== */
         .background-layer {
             position: relative;
             min-height: 100vh;
@@ -84,7 +82,6 @@
             border-radius: 9999px;
         }
 
-        /* ===== Контейнер ===== */
         .container {
             position: relative;
             max-width: 72rem;
@@ -92,7 +89,6 @@
             z-index: 10;
         }
 
-        /* ===== Шапка ===== */
         .header {
             display: flex;
             align-items: center;
@@ -156,7 +152,6 @@
             color: #000;
         }
 
-        /* ===== Головний контент ===== */
         .content {
             padding: 1rem;
         }
@@ -226,7 +221,6 @@
             transform: translateY(-2px);
         }
 
-        /* ===== Список ігор ===== */
         .games-section {
             background-color: rgba(11, 11, 12, 0.6);
             backdrop-filter: blur(8px);
@@ -313,7 +307,6 @@
             box-shadow: 0 0 15px rgba(57, 255, 20, 0.5);
         }
 
-        /* ===== Адаптивність ===== */
         @media (max-width: 640px) {
             .actions {
                 flex-direction: column;
@@ -333,20 +326,17 @@
     <div class="glow-accent-bottom"></div>
 
     <div class="container">
-        <!-- Шапка -->
         <header class="header">
             <div class="logo">МАФІЯ ОНЛАЙН</div>
             <div class="user-info">
                 <span class="username" th:text="${#authentication.name}">Гравець</span>
                 <div class="avatar" th:text="${#strings.substring(#authentication.name, 0, 1)}">П</div>
-                <!-- Посилання на адмінку, видиме тільки для адмінів (правильна перевірка) -->
                 <a sec:authorize="hasRole('ADMIN')"
                    href="/admin/gamers"
                    class="admin-link">⚙️ Адмінка</a>
             </div>
         </header>
 
-        <!-- Головний контент -->
         <main class="content">
             <div class="welcome">
                 <h1 class="welcome-title">З поверненням, <span th:text="${#authentication.name}">Гравче</span>!</h1>
@@ -357,7 +347,6 @@
                 <a href="/create-game" class="btn btn-primary">➕ Створити гру</a>
             </div>
 
-            <!-- Список доступних ігор -->
             <section class="games-section">
                 <h2 class="section-title">Доступні ігри</h2>
 

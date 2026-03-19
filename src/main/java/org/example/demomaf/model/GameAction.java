@@ -2,7 +2,6 @@ package org.example.demomaf.model;
 
 import jakarta.persistence.*;
 
-
 @Entity
 @Table(name = "game_actions")
 public class GameAction {
@@ -16,20 +15,15 @@ public class GameAction {
 
     @ManyToOne
     @JoinColumn(name = "actor_id")
-    private PlayerInGame actor; // хто виконує дію (може бути null для системних)
+    private PlayerInGame actor;
 
     @ManyToOne
     @JoinColumn(name = "target_id")
-    private PlayerInGame target; // на кого спрямована дія (може бути null)
+    private PlayerInGame target;
 
-    private String actionType; // "VOTE", "KILL", "CHECK", "HEAL"
+    private String actionType;
 
-
-
-
-
-    // Додаткове поле для результату перевірки (для шерифа)
-    private String result; // наприклад, "MAFIA" або "NOT_MAFIA"
+    private String result;
 
     public GameAction() {
     }
@@ -39,7 +33,6 @@ public class GameAction {
         this.actor = actor;
         this.target = target;
         this.actionType = actionType;
-
     }
 
     public Long getId() {
@@ -81,7 +74,6 @@ public class GameAction {
     public void setActionType(String actionType) {
         this.actionType = actionType;
     }
-
 
     public String getResult() {
         return result;
