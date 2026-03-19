@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <title>Вибір входу | Мафія Онлайн</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index,follow" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        /* ===== Скидання стилів ===== */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            border-width: 0;
+            border-style: solid;
+            border-color: #e5e7eb;
+        }
+
+        html,
+        :host {
+            line-height: 1.5;
+            -webkit-text-size-adjust: 100%;
+            -moz-tab-size: 4;
+            tab-size: 4;
+            font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            font-feature-settings: normal;
+            font-variation-settings: normal;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            line-height: inherit;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: #0a0a0a;
+            color: white;
+        }
+
+        hr {
+            height: 0;
+            color: inherit;
+            border-top-width: 1px;
+        }
+
+        abbr:where([title]) {
+            text-decoration: underline dotted;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-size: inherit;
+            font-weight: inherit;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: inherit;
+        }
+
+        b, strong {
+            font-weight: bolder;
+        }
+
+        code, kbd, samp, pre {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-feature-settings: normal;
+            font-variation-settings: normal;
+            font-size: 1em;
+        }
+
+        small {
+            font-size: 80%;
+        }
+
+        sub, sup {
+            font-size: 75%;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+        sub { bottom: -0.25em; }
+        sup { top: -0.5em; }
+
+        table {
+            text-indent: 0;
+            border-color: inherit;
+            border-collapse: collapse;
+        }
+
+        button, input, optgroup, select, textarea {
+            font-family: inherit;
+            font-feature-settings: inherit;
+            font-variation-settings: inherit;
+            font-size: 100%;
+            font-weight: inherit;
+            line-height: inherit;
+            letter-spacing: inherit;
+            color: inherit;
+            margin: 0;
+            padding: 0;
+        }
+
+        button, select { text-transform: none; }
+        button, input:where([type='button']), input:where([type='reset']), input:where([type='submit']) {
+            -webkit-appearance: button;
+            background-color: transparent;
+            background-image: none;
+        }
+
+        :-moz-focusring { outline: auto; }
+        :-moz-ui-invalid { box-shadow: none; }
+        progress { vertical-align: baseline; }
+
+        ::-webkit-inner-spin-button, ::-webkit-outer-spin-button { height: auto; }
+        [type='search'] {
+            -webkit-appearance: textfield;
+            outline-offset: -2px;
+        }
+        ::-webkit-search-decoration { -webkit-appearance: none; }
+        ::-webkit-file-upload-button {
+            -webkit-appearance: button;
+            font: inherit;
+        }
+        summary { display: list-item; }
+
+        blockquote, dl, dd, h1, h2, h3, h4, h5, h6, hr, figure, p, pre {
+            margin: 0;
+        }
+        fieldset { margin: 0; padding: 0; }
+        legend { padding: 0; }
+        ol, ul, menu { list-style: none; margin: 0; padding: 0; }
+        dialog { padding: 0; }
+        textarea { resize: vertical; }
+        input::placeholder, textarea::placeholder {
+            opacity: 1;
+            color: #9ca3af;
+        }
+        button, [role="button"] { cursor: pointer; }
+        :disabled { cursor: default; }
+
+        img, svg, video, canvas, audio, iframe, embed, object {
+            display: block;
+            vertical-align: middle;
+        }
+        img, video { max-width: 100%; height: auto; }
+        [hidden] { display: none; }
+
+        /* === Власні стилі === */
+        .body *::selection {
+            background-color: rgb(168 255 0 / 1);
+            color: rgb(0 0 0 / 1);
+        }
+
+        .main-wrapper {
+            min-height: 100%;
+        }
+
+        .section-container {
+            max-width: 80rem;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 2rem;
+            padding-right: 2rem;
+            padding-top: 4rem;
+            padding-bottom: 4rem;
+        }
+
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            height: 3rem;
+            width: 3rem;
+            border-radius: 0.5rem;
+            background-color: rgb(168 255 0 / 0.2);
+            align-items: center;
+            justify-content: center;
+            border-width: 1px;
+            border-color: rgb(168 255 0 / 0.4);
+        }
+
+        .brand-title {
+            font-family: Montserrat, sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .split-card {
+            display: grid;
+            grid-template-columns: 1fr 4px 1fr;
+            border-radius: 1.5rem;
+            border-width: 1px;
+            border-color: #1F2937;
+            background-color: rgb(0 0 0 / 0.4);
+            backdrop-filter: blur(4px);
+            overflow: hidden;
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            padding: 4rem;
+        }
+
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            padding: 4rem;
+        }
+
+        .cls-v70t20 {
+            width: 4px;
+            background-color: #A8FF00;
+            align-self: stretch;
+            box-shadow: 0 0 10px rgba(168, 255, 0, 0.5);
+        }
+
+        .left-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .eyebrow-icon {
+            display: inline-flex;
+            height: 1.75rem;
+            width: 1.75rem;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .eyebrow-text {
+            font-size: 0.9rem;
+            line-height: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgb(168 255 0 / 1);
+        }
+
+        .left-title {
+            font-family: Montserrat, sans-serif;
+            font-size: 2.2rem;
+            line-height: 2.6rem;
+            color: rgb(255 255 255 / 1);
+            font-weight: 700;
+        }
+
+        .left-subtitle {
+            font-size: 1rem;
+            line-height: 1.5rem;
+            color: rgb(156 163 175 / 1);
+            margin-top: 0.75rem;
+            max-width: 32rem;
+        }
+
+        .benefits-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .benefit-icon {
+            margin-top: 0.125rem;
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+
+        .benefit-text {
+            font-size: 1rem;
+            line-height: 1.5rem;
+            color: rgb(209 213 219 / 1);
+        }
+
+        .register-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding-top: 1rem;
+        }
+
+        .registration-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding-left: 2rem;
+            padding-right: 2rem;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            font-size: 1rem;
+            line-height: 1.5rem;
+            font-weight: 600;
+            transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 0.75rem;
+            background-color: #A8FF00;
+            color: #000000;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(168, 255, 0, 0.3);
+            text-decoration: none;
+        }
+
+        .registration-button:hover {
+            background-color: #A8FF00;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(168, 255, 0, 0.5);
+        }
+
+        .registration-button:focus {
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+        }
+
+        .registration-button:active {
+            opacity: 0.9;
+        }
+
+        .registration-button img {
+            filter: brightness(0);
+            width: 20px;
+            height: 20px;
+        }
+
+        @media (max-width: 992px) {
+            .section-container {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+            .left-column,
+            .right-column {
+                padding: 2.5rem;
+            }
+            .split-card {
+                grid-template-columns: 1fr;
+            }
+            .cls-v70t20 {
+                display: none;
+            }
+            .brand-title {
+                font-size: 2.5rem;
+            }
+            .left-title {
+                font-size: 1.8rem;
+                line-height: 2.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .section-container {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            .left-column,
+            .right-column {
+                padding: 2rem;
+            }
+            .left-title {
+                font-size: 1.5rem;
+                line-height: 2rem;
+            }
+            .brand-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body class="body">
+<main class="main-wrapper">
+    <section class="section-container">
+        <div class="header-row">
+            <div class="brand-group">
+                <span class="brand-mark">
+                    <img alt="Brand" src="https://api.iconify.design/lucide-sparkles.svg?color=%23A8FF00" width="24" height="24" />
+                </span>
+                <h1 class="brand-title">Хто ви?</h1>
+            </div>
+        </div>
+        <div class="split-card">
+            <!-- Ліва колонка (реєстрація) -->
+            <div class="left-column">
+                <span class="eyebrow-text">НОвий користувач</span>
+                <header>
+                    <h2 class="left-title">Вперше тут? Треба зареєструватись!</h2>
+                    <p class="left-subtitle">
+                        Реєстрація — це межа, що відділяє звичайного спостерігача від справжнього ляльковода,
+                        який тримає в руках нитки чужих думок. Зробіть цей крок, щоб отримати інструменти контролю
+                        та довести всім, що у світі красивої брехні саме ви є найнебезпечнішим гравцем.
+                    </p>
+                </header>
+                <ul class="benefits-list">
+                    <li class="benefit-item">
+                        <img alt="Icon" src="https://api.iconify.design/lucide-shield-check.svg?color=%23A8FF00" class="benefit-icon" width="24" height="24" />
+                        <span class="benefit-text">Приміряйте на себе різні ролі!</span>
+                    </li>
+                    <li class="benefit-item">
+                        <img alt="Icon" src="https://api.iconify.design/lucide-sparkles.svg?color=%23A8FF00" class="benefit-icon" width="24" height="24" />
+                        <span class="benefit-text">Комунікуйте з різними та унікальними гравцями!</span>
+                    </li>
+                    <li class="benefit-item">
+                        <img alt="Icon" src="https://api.iconify.design/lucide-rocket.svg?color=%23A8FF00" class="benefit-icon" width="24" height="24" />
+                        <span class="benefit-text">Доводьте до всіх свою точку зору!</span>
+                    </li>
+                </ul>
+                <div class="register-actions">
+                    <!-- Виправлено: посилання на /register -->
+                    <a href="/register" class="registration-button">
+                        <img alt="" src="https://api.iconify.design/lucide-user-plus.svg?color=%230B0B0B" width="20" height="20" />
+                        <span>Зареєструватись</span>
+                    </a>
+                </div>
+            </div>
+            <!-- Вертикальний роздільник -->
+            <div role="separator" aria-orientation="vertical" aria-hidden="true" class="cls-v70t20"></div>
+            <!-- Права колонка (вхід) -->
+            <div class="right-column">
+                <header>
+                    <div class="left-eyebrow">
+                        <span class="eyebrow-icon">
+                            <img src="https://api.iconify.design/lucide-log-in.svg?color=%23A8FF00" alt="Login icon" width="24" height="24" />
+                        </span>
+                        <span class="eyebrow-text">Вже зареєстрований</span>
+                    </div>
+                    <h2 class="left-title">З поверненням!</h2>
+                    <p class="left-subtitle">
+                        З поверненням: твоя відсутність була лише тактичною паузою, тепер час знову розставити
+                        фігури та розпочати велику гру!
+                    </p>
+                </header>
+                <div class="register-actions">
+                    <!-- Виправлено: посилання на /login -->
+                    <a href="/login" class="registration-button">
+                        <img src="https://api.iconify.design/lucide-log-in.svg?color=%230B0B0B" alt="Login" width="20" height="20" />
+                        <span>Увійти</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

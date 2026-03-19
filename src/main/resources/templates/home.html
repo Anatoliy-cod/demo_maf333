@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лобі • Мафія Онлайн</title>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ===== Скидання стилів ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            line-height: 1.5;
+            -webkit-text-size-adjust: 100%;
+            -moz-tab-size: 4;
+            tab-size: 4;
+            font-family: ui-sans-serif, system-ui, sans-serif;
+            font-feature-settings: normal;
+            font-variation-settings: normal;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            line-height: inherit;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            font-family: Inter, sans-serif;
+            background-color: #000;
+            color: #fff;
+        }
+
+        /* ===== Фонові ефекти ===== */
+        .background-layer {
+            position: relative;
+            min-height: 100vh;
+            background-color: #0a0a0a;
+            overflow-x: hidden;
+            padding: 2rem 1rem;
+        }
+
+        .glow-accent-top {
+            pointer-events: none;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -2.5rem;
+            margin: 0 auto;
+            max-width: 64rem;
+            height: 10rem;
+            background: linear-gradient(to right, rgba(57, 255, 20, 0.2), rgba(0, 229, 255, 0.1), transparent);
+            filter: blur(40px);
+        }
+
+        .glow-accent-corner {
+            pointer-events: none;
+            position: absolute;
+            right: 0;
+            top: 10rem;
+            width: 16rem;
+            height: 16rem;
+            background-color: rgba(255, 58, 167, 0.1);
+            filter: blur(64px);
+            border-radius: 9999px;
+        }
+
+        .glow-accent-bottom {
+            pointer-events: none;
+            position: absolute;
+            left: 2.5rem;
+            bottom: 0;
+            width: 18rem;
+            height: 18rem;
+            background-color: rgba(0, 229, 255, 0.1);
+            filter: blur(64px);
+            border-radius: 9999px;
+        }
+
+        /* ===== Контейнер ===== */
+        .container {
+            position: relative;
+            max-width: 72rem;
+            margin: 0 auto;
+            z-index: 10;
+        }
+
+        /* ===== Шапка ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            padding: 1rem;
+            background-color: rgba(11, 11, 12, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid #1f2937;
+            border-radius: 1rem;
+        }
+
+        .logo {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #39ff14, #00e5ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .username {
+            color: #39ff14;
+            font-weight: 600;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #39ff14;
+            background-color: #1f2937;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .admin-link {
+            margin-left: 1rem;
+            color: #39ff14;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border: 1px solid #39ff14;
+            border-radius: 2rem;
+            transition: all 0.2s;
+        }
+
+        .admin-link:hover {
+            background-color: #39ff14;
+            color: #000;
+        }
+
+        /* ===== Головний контент ===== */
+        .content {
+            padding: 1rem;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .welcome-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #39ff14, #00e5ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-subtitle {
+            color: #9ca3af;
+            font-size: 1.1rem;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.9rem 2rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid #1f2937;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: #39ff14;
+            color: #000;
+            border-color: #39ff14;
+            box-shadow: 0 4px 15px rgba(57, 255, 20, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(57, 255, 20, 0.5);
+        }
+
+        .btn-secondary {
+            background-color: rgba(0, 0, 0, 0.6);
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            border-color: #39ff14;
+            transform: translateY(-2px);
+        }
+
+        /* ===== Список ігор ===== */
+        .games-section {
+            background-color: rgba(11, 11, 12, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid #1f2937;
+            border-radius: 1rem;
+            padding: 2rem;
+        }
+
+        .section-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #9ca3af;
+            padding: 2rem;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .game-card {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 1px solid #1f2937;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .game-card:hover {
+            border-color: #39ff14;
+            transform: translateY(-4px);
+        }
+
+        .game-name {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.3rem;
+            color: #39ff14;
+            margin-bottom: 0.5rem;
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #9ca3af;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .game-creator {
+            color: #d1d5db;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .join-form {
+            width: 100%;
+        }
+
+        .join-btn {
+            width: 100%;
+            padding: 0.7rem;
+            background-color: #39ff14;
+            color: #000;
+            text-align: center;
+            text-decoration: none;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: box-shadow 0.2s;
+            font-size: 1rem;
+        }
+
+        .join-btn:hover {
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.5);
+        }
+
+        /* ===== Адаптивність ===== */
+        @media (max-width: 640px) {
+            .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="background-layer">
+    <div class="glow-accent-top"></div>
+    <div class="glow-accent-corner"></div>
+    <div class="glow-accent-bottom"></div>
+
+    <div class="container">
+        <!-- Шапка -->
+        <header class="header">
+            <div class="logo">МАФІЯ ОНЛАЙН</div>
+            <div class="user-info">
+                <span class="username" th:text="${#authentication.name}">Гравець</span>
+                <div class="avatar" th:text="${#strings.substring(#authentication.name, 0, 1)}">П</div>
+                <!-- Посилання на адмінку, видиме тільки для адмінів (правильна перевірка) -->
+                <a sec:authorize="hasRole('ADMIN')"
+                   href="/admin/gamers"
+                   class="admin-link">⚙️ Адмінка</a>
+            </div>
+        </header>
+
+        <!-- Головний контент -->
+        <main class="content">
+            <div class="welcome">
+                <h1 class="welcome-title">З поверненням, <span th:text="${#authentication.name}">Гравче</span>!</h1>
+                <p class="welcome-subtitle">Стіл накрито, карти роздано — саме час довести, хто тут справжній мафіозі.</p>
+            </div>
+
+            <div class="actions">
+                <a href="/create-game" class="btn btn-primary">➕ Створити гру</a>
+            </div>
+
+            <!-- Список доступних ігор -->
+            <section class="games-section">
+                <h2 class="section-title">Доступні ігри</h2>
+
+                <div th:if="${games == null or games.empty}" class="empty-message">
+                    Наразі немає активних ігор. Створіть нову!
+                </div>
+
+                <div th:unless="${games == null or games.empty}" class="games-grid">
+                    <div class="game-card" th:each="game : ${games}">
+                        <div class="game-name" th:text="${game.name}">Назва гри</div>
+                        <div class="game-meta">
+                            <span>Гравці: <span th:text="${game.players.size()}">0</span>/<span th:text="${game.maxPlayers}">10</span></span>
+                            <span th:if="${game.status.name() == 'WAITING'}" style="color: #fbbf24;">⏳ Очікує</span>
+                        </div>
+                        <div class="game-creator" th:text="'Створив: ' + ${game.creator.login}">Створив: Petro</div>
+                        <form th:action="@{'/game/' + ${game.id} + '/join'}" method="post" class="join-form">
+                            <button type="submit" class="join-btn">Приєднатися</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

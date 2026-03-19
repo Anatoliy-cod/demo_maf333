@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Створити гру • Мафія Онлайн</title>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ===== Скидання стилів ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            line-height: 1.5;
+            -webkit-text-size-adjust: 100%;
+            -moz-tab-size: 4;
+            tab-size: 4;
+            font-family: ui-sans-serif, system-ui, sans-serif;
+            font-feature-settings: normal;
+            font-variation-settings: normal;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            line-height: inherit;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            font-family: Inter, sans-serif;
+            background-color: #000;
+            color: #fff;
+        }
+
+        /* ===== Фонові ефекти ===== */
+        .background-layer {
+            position: relative;
+            min-height: 100vh;
+            background-color: #0a0a0a;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .glow-accent-top {
+            pointer-events: none;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -2.5rem;
+            margin: 0 auto;
+            max-width: 64rem;
+            height: 10rem;
+            background: linear-gradient(to right, rgba(57, 255, 20, 0.2), rgba(0, 229, 255, 0.1), transparent);
+            filter: blur(40px);
+        }
+
+        .glow-accent-corner {
+            pointer-events: none;
+            position: absolute;
+            right: 0;
+            top: 10rem;
+            width: 16rem;
+            height: 16rem;
+            background-color: rgba(255, 58, 167, 0.1);
+            filter: blur(64px);
+            border-radius: 9999px;
+        }
+
+        .glow-accent-bottom {
+            pointer-events: none;
+            position: absolute;
+            left: 2.5rem;
+            bottom: 0;
+            width: 18rem;
+            height: 18rem;
+            background-color: rgba(0, 229, 255, 0.1);
+            filter: blur(64px);
+            border-radius: 9999px;
+        }
+
+        /* ===== Картка ===== */
+        .form-card {
+            position: relative;
+            max-width: 32rem;  /* трохи ширше */
+            width: 90%;
+            border: 1px solid #1f2937;
+            background-color: rgba(11, 11, 12, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            padding: 3rem;  /* збільшено внутрішні відступи */
+            box-shadow: 0 0 0 1px rgba(31, 41, 55, 0.8);
+            z-index: 10;
+        }
+
+        .form-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 3rem;  /* трохи більший */
+            font-weight: 700;
+            text-align: center;
+            background: linear-gradient(to right, #39ff14, #39ff14, rgba(57, 255, 20, 0));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            filter: drop-shadow(0 0 8px rgba(57, 255, 20, 0.3));
+        }
+
+        .form-subtitle {
+            text-align: center;
+            color: #9ca3af;
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+        }
+
+        .input-group {
+            margin-bottom: 2rem;  /* більше відступів між полями */
+        }
+
+        label {
+            display: block;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #d1d5db;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid #1f2937;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: #f3f4f6;
+            border-radius: 0.75rem;  /* трохи більше скруглення */
+            padding: 1.2rem 1.5rem;  /* значно більший внутрішній відступ */
+            font-size: 1.1rem;  /* більший шрифт */
+            outline: none;
+            transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 0 0 1px rgba(31, 41, 55, 0.9);
+        }
+
+        input:focus {
+            border-color: #39ff14;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5), inset 0 0 0 1px rgba(57, 255, 20, 0.25);
+        }
+
+        input:hover {
+            border-color: #39ff14;
+        }
+
+        input::placeholder {
+            color: #6b7280;
+        }
+
+        .input-accent-line {
+            pointer-events: none;
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            height: 0.125rem;
+            width: 0;
+            background: linear-gradient(to right, #39ff14, rgba(57, 255, 20, 0));
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-wrapper:focus-within .input-accent-line {
+            width: 100%;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+
+        .submit-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1.2rem 1.5rem;  /* більша кнопка */
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 0.025em;
+            background-color: #39ff14;
+            color: #000;
+            border: 1px solid #39ff14;
+            transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            margin-top: 1.5rem;
+            box-shadow: 0 4px 15px rgba(57, 255, 20, 0.3);
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(57, 255, 20, 0.5);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 2rem;
+            color: #9ca3af;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: #39ff14;
+        }
+
+        /* ===== Адаптивність ===== */
+        @media (max-width: 480px) {
+            .form-card {
+                padding: 2rem;
+            }
+            .form-title {
+                font-size: 2.5rem;
+            }
+            input {
+                padding: 1rem 1.2rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="background-layer">
+    <div class="glow-accent-top"></div>
+    <div class="glow-accent-corner"></div>
+    <div class="glow-accent-bottom"></div>
+
+    <div class="form-card">
+        <h1 class="form-title">СТВОРИТИ ГРУ</h1>
+        <p class="form-subtitle">Задайте параметри нової кімнати</p>
+
+        <form method="post" th:action="@{/create-game}">
+            <!-- Назва кімнати -->
+            <div class="input-group">
+                <label for="name">Назва кімнати</label>
+                <div class="input-wrapper">
+                    <input type="text" id="name" name="name"
+                           placeholder="наприклад, «Ночні Соколи»" required>
+                    <span class="input-accent-line"></span>
+                </div>
+            </div>
+
+            <!-- Кількість гравців -->
+            <div class="input-group">
+                <label for="maxPlayers">Кількість гравців</label>
+                <div class="input-wrapper">
+                    <input type="number" id="maxPlayers" name="maxPlayers"
+                           min="6" max="16" value="10" required>
+                    <span class="input-accent-line"></span>
+                </div>
+                <div class="hint">Від 6 до 16 гравців</div>
+            </div>
+
+            <button type="submit" class="submit-button">Створити</button>
+        </form>
+
+        <a href="/home" class="back-link">← Повернутися до лобі</a>
+    </div>
+</div>
+</body>
+</html>

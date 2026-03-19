@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Гра: ' + ${game.name}">Гра: Нічна варта</title>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ========== Всі стилі залишаються без змін ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .glow-accent-top {
+            pointer-events: none;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -2.5rem;
+            margin: 0 auto;
+            max-width: 64rem;
+            height: 10rem;
+            background: linear-gradient(to right, rgba(57, 255, 20, 0.2), rgba(0, 229, 255, 0.1), transparent);
+            filter: blur(40px);
+            z-index: 0;
+        }
+
+        .glow-accent-corner {
+            pointer-events: none;
+            position: absolute;
+            right: 0;
+            top: 10rem;
+            width: 16rem;
+            height: 16rem;
+            background-color: rgba(255, 58, 167, 0.1);
+            filter: blur(64px);
+            border-radius: 9999px;
+            z-index: 0;
+        }
+
+        .glow-accent-bottom {
+            pointer-events: none;
+            position: absolute;
+            left: 2.5rem;
+            bottom: 0;
+            width: 18rem;
+            height: 18rem;
+            background-color: rgba(0, 229, 255, 0.1);
+            filter: blur(64px);
+            border-radius: 9999px;
+            z-index: 0;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 1400px;
+            background-color: rgba(11, 11, 12, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid #1f2937;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 0 0 1px rgba(31, 41, 55, 0.8);
+            z-index: 10;
+            display: grid;
+            grid-template-areas:
+                "header header header"
+                "players chat actions";
+            grid-template-columns: 280px 1fr 280px;
+            grid-template-rows: auto 1fr;
+            gap: 1.5rem;
+            min-height: 80vh;
+        }
+
+        .game-header {
+            grid-area: header;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 1px solid #1f2937;
+            border-radius: 1rem;
+            padding: 1rem 1.5rem;
+        }
+
+        .game-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #39ff14, #00e5ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 8px rgba(57, 255, 20, 0.3));
+        }
+
+        .phase-info {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .phase {
+            background-color: rgba(57, 255, 20, 0.1);
+            border: 1px solid #39ff14;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            color: #39ff14;
+            font-weight: 600;
+        }
+
+        /* Таймер прибрали або можна залишити як статичний текст */
+        .alive-count {
+            color: #9ca3af;
+        }
+        .alive-count span {
+            color: #39ff14;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .players-panel {
+            grid-area: players;
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 1px solid #1f2937;
+            border-radius: 1rem;
+            padding: 1.2rem;
+            overflow-y: auto;
+            max-height: 70vh;
+        }
+
+        .panel-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.3rem;
+            color: #39ff14;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .players-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .player-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: rgba(0, 0, 0, 0.6);
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #1f2937;
+        }
+
+        .player-alive {
+            border-left: 4px solid #39ff14;
+        }
+
+        .player-dead {
+            border-left: 4px solid #6b7280;
+            opacity: 0.6;
+        }
+
+        .player-name {
+            font-size: 1rem;
+            color: #f3f4f6;
+        }
+
+        .player-creator-badge {
+            background-color: #39ff14;
+            color: #000;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+        }
+
+        .player-status-icon {
+            font-size: 1.2rem;
+        }
+
+        .chat-panel {
+            grid-area: chat;
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 1px solid #1f2937;
+            border-radius: 1rem;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            height: 70vh;
+            min-height: 0;
+        }
+
+        .chat-messages {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            padding-right: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-height: 0;
+        }
+
+        .message {
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .message-system {
+            background-color: rgba(251, 191, 36, 0.1);
+            border: 1px solid #fbbf24;
+            color: #fbbf24;
+            align-self: center;
+            width: 100%;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .message-player {
+            background-color: rgba(57, 255, 20, 0.1);
+            border: 1px solid #39ff14;
+            color: #fff;
+            align-self: flex-start;
+        }
+
+        .message-player strong {
+            color: #39ff14;
+        }
+
+        .chat-input-area {
+            flex-shrink: 0;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            background-color: rgba(0, 0, 0, 0.6);
+            border: 1px solid #1f2937;
+            border-radius: 0.75rem;
+            padding: 0.8rem 1rem;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: #39ff14;
+        }
+
+        .chat-send-btn {
+            background-color: #39ff14;
+            color: #000;
+            border: none;
+            border-radius: 0.75rem;
+            padding: 0 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(57, 255, 20, 0.3);
+        }
+
+        .chat-send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(57, 255, 20, 0.5);
+        }
+
+        .waiting-message {
+            background-color: rgba(251, 191, 36, 0.1);
+            border: 1px solid #fbbf24;
+            color: #fbbf24;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            font-size: 1.1rem;
+            margin: auto;
+        }
+
+        .actions-panel {
+            grid-area: actions;
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 1px solid #1f2937;
+            border-radius: 1rem;
+            padding: 1.2rem;
+            overflow-y: auto;
+            max-height: 70vh;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: #1f2937;
+            color: #fff;
+        }
+
+        .action-btn.primary {
+            background-color: #39ff14;
+            color: #000;
+            box-shadow: 0 4px 15px rgba(57, 255, 20, 0.3);
+        }
+
+        .action-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(57, 255, 20, 0.5);
+        }
+
+        .action-btn.warning {
+            background-color: #fbbf24;
+            color: #000;
+        }
+
+        .player-select {
+            background-color: rgba(0, 0, 0, 0.6);
+            border: 1px solid #1f2937;
+            border-radius: 0.75rem;
+            padding: 0.8rem;
+            color: #fff;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .role-info {
+            margin-top: 1rem;
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .role-info span {
+            color: #39ff14;
+            font-weight: 600;
+        }
+
+        .victory-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            border-radius: 1.5rem;
+        }
+
+        .victory-message {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
+            border: 2px solid #39ff14;
+            border-radius: 2rem;
+            box-shadow: 0 0 30px rgba(57, 255, 20, 0.5);
+        }
+
+        .victory-message h2 {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .victory-message p {
+            margin-bottom: 1.5rem;
+            color: #9ca3af;
+        }
+
+        .back-link {
+            color: #39ff14;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Кнопка для перемикання фази (тільки для творця) */
+        .next-phase-btn {
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 992px) {
+            .game-container {
+                grid-template-areas:
+                    "header"
+                    "players"
+                    "chat"
+                    "actions";
+                grid-template-columns: 1fr;
+            }
+            .players-panel, .chat-panel, .actions-panel {
+                max-height: none;
+                height: auto;
+            }
+            .chat-panel {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="glow-accent-top"></div>
+<div class="glow-accent-corner"></div>
+<div class="glow-accent-bottom"></div>
+
+<div class="game-container">
+    <!-- Верхня панель -->
+    <header class="game-header">
+        <h1 class="game-title" th:text="${game.name}">Нічна варта</h1>
+        <div class="phase-info">
+            <span class="phase" th:text="${phase}">День</span>
+            <span class="alive-count">Живих: <span th:text="${aliveCount}">12</span>/<span th:text="${game.maxPlayers}">16</span></span>
+        </div>
+    </header>
+
+    <!-- Блок перемоги (показується, якщо гра завершена) -->
+    <div th:if="${gameFinished}" class="victory-overlay">
+        <div class="victory-message">
+            <h2 th:if="${winner == 'MAFIA'}" style="color: #ff4444;">🔥 МАФІЯ ПЕРЕМОГЛА! 🔥</h2>
+            <h2 th:if="${winner == 'CITIZEN'}" style="color: #39ff14;">🏆 МИРНІ ПЕРЕМОГЛИ! 🏆</h2>
+            <p>Гра завершена. Дякуємо за гру!</p>
+            <a href="/home" class="back-link">Повернутися до лобі</a>
+        </div>
+    </div>
+
+    <!-- Основний вміст (прихований, якщо гра завершена) -->
+    <div th:if="${!gameFinished}" style="display: contents;">
+        <!-- Ліва колонка – список гравців -->
+        <aside class="players-panel">
+            <h2 class="panel-title">Гравці</h2>
+            <ul class="players-list" id="players-list">
+                <li class="player-item" th:each="p : ${players}" th:classappend="${p.alive} ? 'player-alive' : 'player-dead'">
+                    <span class="player-name" th:text="${p.name}">Ім'я</span>
+                    <span class="player-creator-badge" th:if="${p.creator}">творець</span>
+                    <span class="player-status-icon" th:text="${p.alive} ? '🟢' : '💀'">🟢</span>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Центральна колонка – чат -->
+        <main class="chat-panel">
+            <h2 class="panel-title">Кімната</h2>
+
+            <!-- Блок для статусу WAITING (очікування) -->
+            <div th:if="${game.status.name() == 'WAITING'}">
+                <div class="waiting-message">
+                    <p>⏳ Гра ще не почалася. Очікуємо гравців...</p>
+                    <p>Поточна кількість: <span th:text="${players.size()}"></span>/<span th:text="${game.maxPlayers}"></span></p>
+                    <p>Гра почнеться автоматично, коли набереться достатньо гравців.</p>
+                </div>
+            </div>
+
+            <!-- Блок для статусу ACTIVE (гра триває) -->
+            <div th:if="${game.status.name() == 'ACTIVE'}" style="display: flex; flex-direction: column; height: 100%;">
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Повідомлення будуть додані JavaScript'ом -->
+                </div>
+
+                <!-- Поле вводу показуємо тільки якщо гравець живий і фаза дозволяє -->
+                <form id="chat-form" class="chat-input-area" th:if="${(phase == 'DAY_TALK' or phase == 'NIGHT_TALK') and currentGamerAlive}">
+                    <input type="text" id="chat-input" class="chat-input" placeholder="Написати повідомлення..." required>
+                    <button type="submit" class="chat-send-btn">➤</button>
+                </form>
+
+                <!-- Повідомлення-підказки для фаз, де писати заборонено -->
+                <div th:if="${phase == 'DAY_VOTE'}" style="color: #fbbf24; text-align: center; padding: 0.5rem;">
+                    ⏳ Зараз голосування. Оберіть гравця та натисніть кнопку.
+                </div>
+                <div th:if="${phase == 'NIGHT_ACTION'}" style="color: #fbbf24; text-align: center; padding: 0.5rem;">
+                    🌙 Тривають нічні дії. Чат закрито.
+                </div>
+                <!-- Повідомлення для мертвих гравців -->
+                <div th:if="${!currentGamerAlive}" style="color: #9ca3af; text-align: center; padding: 0.5rem;">
+                    💀 Ви мертві. Ви можете тільки спостерігати.
+                </div>
+            </div>
+        </main>
+
+        <!-- Права колонка – дії -->
+        <aside class="actions-panel">
+            <h2 class="panel-title">Дії</h2>
+
+            <div th:if="${game.status.name() == 'WAITING'}">
+                <p>Тут поки нічого немає. Очікуйте початку гри.</p>
+                <form method="post" th:action="@{'/game/' + ${game.id} + '/leave'}">
+                    <button type="submit" class="action-btn warning">✕ Вийти з кімнати</button>
+                </form>
+            </div>
+
+            <div th:if="${game.status.name() == 'ACTIVE'}">
+                <!-- Якщо гравець мертвий, показуємо тільки повідомлення -->
+                <div th:if="${!currentGamerAlive}" style="color: #9ca3af; text-align: center; padding: 1rem;">
+                    💀 Ви мертві. Ви не можете виконувати дії.
+                </div>
+
+                <!-- Якщо гравець живий, показуємо кнопки дій -->
+                <div th:if="${currentGamerAlive}">
+                    <form method="post" th:action="@{'/game/' + ${game.id} + '/action'}">
+                        <select name="targetId" class="player-select" th:if="${phase == 'DAY_VOTE' or phase == 'NIGHT_ACTION'}">
+                            <option value="">Оберіть гравця</option>
+                            <option th:each="p : ${players}" th:value="${p.id}" th:text="${p.name}"></option>
+                        </select>
+                        <div class="action-buttons">
+                            <button type="submit" name="action" value="vote" class="action-btn primary" th:if="${phase == 'DAY_VOTE'}">🗳 Голосувати</button>
+                            <button type="submit" name="action" value="kill" class="action-btn warning"
+                                    th:if="${phase == 'NIGHT_ACTION' and (currentRole == 'MAFIA' or currentRole == 'DON')}">🔪 Вбити</button>
+                            <button type="submit" name="action" value="check" class="action-btn"
+                                    th:if="${phase == 'NIGHT_ACTION' and currentRole == 'SHERIFF'}">🔍 Перевірити</button>
+                            <button type="submit" name="action" value="heal" class="action-btn"
+                                    th:if="${phase == 'NIGHT_ACTION' and currentRole == 'DOCTOR'}">💊 Лікувати</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Кнопка перемикання фази (тільки для творця) -->
+                <div class="next-phase-btn" th:if="${isCreator}">
+                    <form th:action="@{'/game/' + ${game.id} + '/next-phase'}" method="post">
+                        <button type="submit" class="action-btn primary">⏩ Наступна фаза</button>
+                    </form>
+                </div>
+
+                <div class="role-info">
+                    Ваша роль: <span id="current-role" th:text="${currentRole}">Мафія</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- Приховані поля з даними від сервера (для JavaScript) -->
+<input type="hidden" id="gameId" th:value="${game.id}">
+<input type="hidden" id="gameStatus" th:value="${game.status.name()}">
+
+<script>
+    console.log('Скрипт почав роботу');
+
+    // Зчитуємо дані з прихованих полів
+    const gameId = document.getElementById('gameId').value;
+    const gameStatus = document.getElementById('gameStatus').value;
+
+    console.log('gameId =', gameId);
+    console.log('gameStatus =', gameStatus);
+
+    // Глобальні змінні
+    let lastMessageId = 0;
+
+    // Функції для чату
+    function loadInitialMessages() {
+        fetch(`/api/game/${gameId}/chat?afterId=0`)
+            .then(response => response.json())
+            .then(messages => {
+                messages.forEach(msg => addMessageToChat(msg));
+                if (messages.length > 0) {
+                    lastMessageId = messages[messages.length - 1].id;
+                }
+            })
+            .catch(err => console.error('Помилка завантаження повідомлень:', err));
+    }
+
+    function loadNewMessages() {
+        fetch(`/api/game/${gameId}/chat?afterId=${lastMessageId}`)
+            .then(response => response.json())
+            .then(messages => {
+                messages.forEach(msg => addMessageToChat(msg));
+                if (messages.length > 0) {
+                    lastMessageId = messages[messages.length - 1].id;
+                }
+            })
+            .catch(err => console.error('Помилка отримання нових повідомлень:', err));
+    }
+
+    function addMessageToChat(msg) {
+        const chatDiv = document.getElementById('chat-messages');
+        if (!chatDiv) return;
+        const msgDiv = document.createElement('div');
+        msgDiv.className = msg.system ? 'message message-system' : 'message message-player';
+        if (msg.system) {
+            msgDiv.textContent = msg.text;
+        } else {
+            msgDiv.innerHTML = `<strong>${msg.senderName}:</strong> ${msg.text}`;
+        }
+        chatDiv.appendChild(msgDiv);
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+    }
+
+    // Відправка повідомлення
+    document.getElementById('chat-form')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        fetch(`/api/game/${gameId}/chat?text=${encodeURIComponent(text)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+        })
+            .then(response => {
+                if (response.ok) {
+                    input.value = '';
+                    loadNewMessages();
+                } else {
+                    console.error('Помилка відправки повідомлення, статус:', response.status);
+                }
+            })
+            .catch(err => console.error('Помилка fetch:', err));
+    });
+
+    // Запуск
+    if (gameStatus === 'ACTIVE') {
+        loadInitialMessages();
+        setInterval(loadNewMessages, 3000);
+    }
+
+    console.log('Скрипт завершено');
+</script>
+</body>
+</html>

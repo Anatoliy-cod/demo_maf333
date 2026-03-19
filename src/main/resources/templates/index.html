@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <title>Мафія Онлайн</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        /* ваші стилі без змін */
+        html {
+            scroll-behavior: smooth;
+            height: 100%;
+        }
+
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-size: 16px;
+            line-height: 24px;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url("https://cdn.grapesjs.com/workspaces/cmf55fvd721dbd80a2yd22yfh/assets/e9443821-76e4-4f92-bbd1-6239dc1feae2__lp-secureshield-8.webp");
+            background-position: center;
+            background-size: cover;
+            background-attachment: fixed;
+            color: white;
+        }
+
+        .gjs-icon {
+            display: inline-block;
+            text-decoration: none;
+            color: inherit;
+            vertical-align: middle;
+            fill: currentColor;
+            width: 50px;
+            height: 50px;
+        }
+
+        .gjs-link-box {
+            text-decoration: none;
+        }
+
+        .gjs-container {
+            width: 90%;
+            margin: 0 auto;
+            max-width: 1200px;
+        }
+
+        .gjs-section {
+            display: flex;
+            padding: 50px 0;
+        }
+
+        .gjs-plg-flex-row {
+            display: flex;
+            align-items: stretch;
+            flex-wrap: wrap;
+        }
+
+        .gjs-plg-flex-column {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .navbar {
+            color: #E2E8F0;
+            min-height: 70px;
+            width: 100%;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-cnt {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            display: inline-block;
+            padding: 5px;
+            min-height: 40px;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .navbar-menu-toggle {
+            margin: 10px 0;
+            padding: 5px 10px;
+            display: none;
+            cursor: pointer;
+        }
+
+        .navbar-items-c {
+            display: inline-block;
+            float: right;
+        }
+
+        .navbar-menu-nav {
+            padding: 10px 0;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .gjs-plg-accordion[open] .gjs-plg-accordion-marker {
+            transform: rotate(180deg);
+        }
+
+        #inav {
+            padding: 0;
+            background-color: transparent;
+        }
+
+        #ihero {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        #iherorow {
+            align-items: center;
+            gap: 50px;
+            justify-content: center;
+        }
+
+        #iherocol1 {
+            flex-basis: 100%;
+            align-items: center;
+            text-align: center;
+        }
+
+        #iherotitle {
+            margin-bottom: 25px;
+            font-weight: 700;
+            font-size: 70px;
+            line-height: 1.1;
+            text-align: center;
+            color: white;
+        }
+
+        #iherotext {
+            margin-bottom: 35px;
+            display: block;
+            max-width: 1000px;
+            text-align: center;
+            font-size: 24px;
+            line-height: 1.5;
+            color: rgba(255, 224, 224, 1);
+            font-family: 'Arial', sans-serif;
+            font-weight: 400;
+            padding: 0 20px;
+        }
+
+        #i8zec8 {
+            flex-basis: 100%;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #i7guwt {
+            width: 100%;
+        }
+
+        #iherobtn1-2 {
+            display: inline-block;
+            background-color: #2ECC11;
+            color: #000;
+            font-weight: 700;
+            font-size: 24px;
+            padding: 16px 48px;
+            border-radius: 60px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(46, 204, 17, 0.3);
+        }
+
+        #iherobtn1-2:hover {
+            background-color: #2ECC11;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(57, 255, 20, 0.4);
+        }
+
+        #iherobtn1txt-2 {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #ie8ek {
+            font-size: 24px;
+            line-height: 1.2;
+        }
+
+        @media (max-width: 992px) {
+            #iherorow {
+                flex-direction: column;
+            }
+            #iherotitle {
+                font-size: 48px;
+            }
+            #ipq3h {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar-menu-toggle {
+                display: block;
+            }
+            .navbar-items-c {
+                display: none;
+                width: 100%;
+            }
+            .navbar-menu-nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+            h1 {
+                font-size: 36px;
+            }
+            h2 {
+                font-size: 32px;
+            }
+            h3 {
+                font-size: 20px;
+            }
+            #iherotitle {
+                font-size: 36px;
+            }
+            #iherotext {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #iherotitle {
+                font-size: 28px;
+                line-height: 1.2;
+            }
+            #iherotext {
+                font-size: 18px;
+            }
+            #i8zec8 {
+                flex-direction: row;
+            }
+            #i7guwt {
+                display: none;
+            }
+            #ipq3h {
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body id="ibody" class="gjs-t-body">
+<section id="inav" class="gjs-section">
+    <div id="inavcnt" class="gjs-container">
+        <div id="ixesmd" class="navbar">
+            <div data-gjs="navbar" id="ipq3h" class="navbar-cnt">
+                <!-- Виправлено: посилання на головну -->
+                <a href="/" class="navbar-brand" id="i6o5h">
+                    <h1 id="ilogo">Мафія Онлайн</h1>
+                </a>
+                <div id="i8st5i" class="navbar-menu-toggle">
+                    <div data-type-icon="" id="i9bt82" class="gjs-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" id="iuagf">
+                            <path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" id="i9m7g"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div data-gjs="navbar-items" class="navbar-items-c" id="i82lk">
+                    <!-- Кнопка Sign Up Free видалена -->
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section id="ihero" class="gjs-section">
+    <div id="iherocnt" class="gjs-container">
+        <div data-type-role="flex-row" id="iherorow" class="gjs-plg-flex-row">
+            <div data-type-role="flex-column" id="iherocol1" class="gjs-plg-flex-column">
+                <h2 id="iherotitle" class="gjs-t-h1"> МАФІЯ
+                    <br id="if19f" /> <span id="iux4p" data-gs-mrk-wrap="true">ОНЛАЙН</span>
+                </h2>
+                <span id="iherotext">
+                        Ласкаво просимо до «Української мафії онлайн» — психологічного полігону, де слова стають вашою головною зброєю, а щирість перетворюється на фатальну помилку. Тут недостатньо просто отримати випадкову карту: вам доведеться намертво врости у свою роль, приховуючи справжні мотиви за маскою абсолютної холоднокровності. Маніпулюйте чужими сумнівами, читайте страх суперників між рядків і філігранно спрямовуйте підозри натовпу в потрібний вам бік. Спробуйте перехитрити кожного, хто сидить по той бік екрана, адже в цій інтелектуальній сутичці виживає не найправедніший, а найпереконливіший. Чи готові ви зробити свій хід і перевірити, як далеко здатний зайти ваш розум у мистецтві красивої брехні?
+                    </span>
+                <div data-type-role="flex-row" id="i7guwt" class="gjs-plg-flex-row">
+                    <div data-type-role="flex-column" id="i8zec8" class="gjs-plg-flex-column">
+                        <!-- Виправлено: посилання на /choice -->
+                        <a href="/choice" id="iherobtn1-2" class="gjs-link-box gjs-t-button">
+                                <span id="iherobtn1txt-2">
+                                    <br id="ihe8c" />
+                                    <div id="ie8ek">Увійти</div>
+                                </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

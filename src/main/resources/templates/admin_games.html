@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Адмінка - Ігри</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a;
+            color: #fff;
+            padding: 20px;
+        }
+        h1 {
+            color: #39ff14;
+            font-family: 'Chakra Petch', sans-serif;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: rgba(11, 11, 12, 0.8);
+            border: 1px solid #1f2937;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        th {
+            background-color: #1f2937;
+            color: #39ff14;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #1f2937;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        button {
+            background-color: #39ff14;
+            color: #000;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.5);
+        }
+        a {
+            color: #39ff14;
+            text-decoration: none;
+            margin-right: 1rem;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .nav-links {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1>Управління іграми</h1>
+
+<div class="nav-links">
+    <a href="/admin/gamers">👥 Гравці</a>
+    <a href="/home">🏠 На головну</a>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Назва</th>
+        <th>Творець</th>
+        <th>Статус</th>
+        <th>Гравців</th>
+        <th>Дія</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="game : ${games}">
+        <td th:text="${game.id}">1</td>
+        <td th:text="${game.name}">Гра</td>
+        <td th:text="${game.creator != null ? game.creator.login : '?'}">Творець</td>
+        <td th:text="${game.status}">WAITING</td>
+        <td th:text="${game.players.size()}">0</td>
+        <td>
+            <!-- Кнопка завершення гри, якщо вона ще не завершена -->
+            <form th:if="${game.status != 'FINISHED'}" th:action="@{'/admin/games/finish/' + ${game.id}}" method="post">
+                <button type="submit">🏁 Завершити</button>
+            </form>
+            <span th:if="${game.status == 'FINISHED'}" style="color: #9ca3af;">Завершено</span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

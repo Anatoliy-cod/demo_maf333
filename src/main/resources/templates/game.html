@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Гра: ' + ${game.name}">Гра: Назва</title>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ===== Скидання стилів ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            line-height: 1.5;
+            -webkit-text-size-adjust: 100%;
+            -moz-tab-size: 4;
+            tab-size: 4;
+            font-family: ui-sans-serif, system-ui, sans-serif;
+            font-feature-settings: normal;
+            font-variation-settings: normal;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            line-height: inherit;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            font-family: Inter, sans-serif;
+            background-color: #000;
+            color: #fff;
+        }
+
+        /* ===== Фонові ефекти ===== */
+        .background-layer {
+            position: relative;
+            min-height: 100vh;
+            background-color: #0a0a0a;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        .glow-accent-top {
+            pointer-events: none;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -2.5rem;
+            margin: 0 auto;
+            max-width: 64rem;
+            height: 10rem;
+            background: linear-gradient(to right, rgba(57, 255, 20, 0.2), rgba(0, 229, 255, 0.1), transparent);
+            filter: blur(40px);
+        }
+
+        .glow-accent-corner {
+            pointer-events: none;
+            position: absolute;
+            right: 0;
+            top: 10rem;
+            width: 16rem;
+            height: 16rem;
+            background-color: rgba(255, 58, 167, 0.1);
+            filter: blur(64px);
+            border-radius: 9999px;
+        }
+
+        .glow-accent-bottom {
+            pointer-events: none;
+            position: absolute;
+            left: 2.5rem;
+            bottom: 0;
+            width: 18rem;
+            height: 18rem;
+            background-color: rgba(0, 229, 255, 0.1);
+            filter: blur(64px);
+            border-radius: 9999px;
+        }
+
+        /* ===== Картка гри ===== */
+        .game-card {
+            position: relative;
+            max-width: 40rem;
+            width: 100%;
+            border: 1px solid #1f2937;
+            background-color: rgba(11, 11, 12, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            box-shadow: 0 0 0 1px rgba(31, 41, 55, 0.8);
+            z-index: 10;
+        }
+
+        .game-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-align: center;
+            background: linear-gradient(to right, #39ff14, #39ff14, rgba(57, 255, 20, 0));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            filter: drop-shadow(0 0 12px rgba(57, 255, 20, 0.5));
+            word-break: break-word;
+            line-height: 1.2;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .status-waiting {
+            background-color: rgba(251, 191, 36, 0.15);
+            color: #fbbf24;
+            border: 1px solid #fbbf24;
+        }
+
+        .status-active {
+            background-color: rgba(57, 255, 20, 0.15);
+            color: #39ff14;
+            border: 1px solid #39ff14;
+        }
+
+        .status-finished {
+            background-color: rgba(107, 114, 128, 0.15);
+            color: #9ca3af;
+            border: 1px solid #6b7280;
+        }
+
+        .game-info {
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid #1f2937;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #9ca3af;
+            font-size: 1rem;
+        }
+
+        .info-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .players-count {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #39ff14;
+        }
+
+        .players-section {
+            margin-bottom: 2rem;
+        }
+
+        .players-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .players-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .player-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.4);
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #1f2937;
+        }
+
+        .player-name {
+            font-size: 1.1rem;
+            color: #f3f4f6;
+        }
+
+        .player-creator-badge {
+            background-color: #39ff14;
+            color: #000;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+        }
+
+        .player-creator-badge i {
+            margin-right: 0.25rem;
+        }
+
+        .auto-start-message {
+            background-color: rgba(57, 255, 20, 0.1);
+            border: 1px solid #39ff14;
+            color: #39ff14;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .active-message {
+            background-color: rgba(57, 255, 20, 0.15);
+            border: 1px solid #39ff14;
+            color: #39ff14;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .leave-button {
+            width: 100%;
+            padding: 1rem;
+            background-color: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+        }
+
+        .leave-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(220, 38, 38, 0.5);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 1rem;
+            color: #9ca3af;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: color 0.2s;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 1px solid #1f2937;
+        }
+
+        .back-link:hover {
+            color: #39ff14;
+            border-color: #39ff14;
+        }
+
+        /* ===== Адаптивність ===== */
+        @media (max-width: 480px) {
+            .game-card {
+                padding: 1.5rem;
+            }
+            .game-title {
+                font-size: 2.5rem;
+            }
+            .player-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            .status-badge {
+                font-size: 1rem;
+                padding: 0.4rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="background-layer">
+    <div class="glow-accent-top"></div>
+    <div class="glow-accent-corner"></div>
+    <div class="glow-accent-bottom"></div>
+
+    <div class="game-card">
+        <h1 class="game-title" th:text="${game.name}">Назва гри</h1>
+
+        <!-- Бейдж статусу -->
+        <div th:if="${game.status != null}" style="text-align: center;">
+            <span th:if="${game.status.name() == 'WAITING'}" class="status-badge status-waiting">🕒 В очікуванні гравців</span>
+            <span th:if="${game.status.name() == 'ACTIVE'}" class="status-badge status-active">⚡ Гра триває</span>
+            <span th:if="${game.status.name() == 'FINISHED'}" class="status-badge status-finished">🏁 Гра завершена</span>
+        </div>
+
+        <!-- Інформація про гру -->
+        <div class="game-info">
+            <div class="info-row">
+                <span class="info-label">Гравці</span>
+                <span class="info-value">
+                        <span class="players-count" th:text="${game.players.size()}">0</span> / <span th:text="${game.maxPlayers}">10</span>
+                    </span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Створив</span>
+                <span class="info-value" th:text="${game.creator.login}">Petro</span>
+            </div>
+        </div>
+
+        <!-- Кнопка виходу (якщо гра ще не почалася) -->
+        <div th:if="${game.status.name() == 'WAITING'}">
+            <form th:action="@{'/game/' + ${game.id} + '/leave'}" method="post">
+                <button type="submit" class="leave-button">✕ Вийти з гри</button>
+            </form>
+        </div>
+
+        <!-- Список гравців -->
+        <div class="players-section">
+            <h2 class="players-title">Гравці в кімнаті</h2>
+            <ul class="players-list" th:if="${not #lists.isEmpty(game.players)}">
+                <li class="player-item" th:each="player : ${game.players}">
+                    <span class="player-name" th:text="${player.gamer.login}">Ім'я гравця</span>
+                    <span class="player-creator-badge" th:if="${player.gamer.id == game.creator.id}">
+                            <i>👑</i> творець
+                        </span>
+                </li>
+            </ul>
+            <p th:if="${#lists.isEmpty(game.players)}" style="color: #9ca3af; text-align: center;">Поки немає гравців</p>
+        </div>
+
+        <!-- Повідомлення для статусу очікування -->
+        <div th:if="${game.status.name() == 'WAITING'}" class="auto-start-message">
+            ⏳ Гра почнеться автоматично, як тільки набереться <strong th:text="${game.maxPlayers}"></strong> гравців.
+        </div>
+
+        <!-- Повідомлення для активного статусу -->
+        <div th:if="${game.status.name() == 'ACTIVE'}" class="active-message">
+            🔥 Гра вже триває! Стежте за подіями.
+            <!-- Тут пізніше буде ігровий інтерфейс -->
+        </div>
+
+        <!-- Кнопка повернення -->
+        <a href="/home" class="back-link">← На головну</a>
+    </div>
+</div>
+</body>
+</html>

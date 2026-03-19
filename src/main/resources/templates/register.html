@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Реєстрація • Мафія Онлайн</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index,follow" />
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+        /* ===== Скидання стилів ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            border-width: 0;
+            border-style: solid;
+            border-color: #e5e7eb;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            line-height: 1.5;
+            -webkit-text-size-adjust: 100%;
+            -moz-tab-size: 4;
+            tab-size: 4;
+            font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            font-feature-settings: normal;
+            font-variation-settings: normal;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            line-height: inherit;
+        }
+
+        hr {
+            height: 0;
+            color: inherit;
+            border-top-width: 1px;
+        }
+
+        abbr:where([title]) {
+            text-decoration: underline dotted;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-size: inherit;
+            font-weight: inherit;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: inherit;
+        }
+
+        b, strong {
+            font-weight: bolder;
+        }
+
+        code, kbd, samp, pre {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-feature-settings: normal;
+            font-variation-settings: normal;
+            font-size: 1em;
+        }
+
+        small {
+            font-size: 80%;
+        }
+
+        sub, sup {
+            font-size: 75%;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+        sub { bottom: -0.25em; }
+        sup { top: -0.5em; }
+
+        table {
+            text-indent: 0;
+            border-color: inherit;
+            border-collapse: collapse;
+        }
+
+        button, input, optgroup, select, textarea {
+            font-family: inherit;
+            font-feature-settings: inherit;
+            font-variation-settings: inherit;
+            font-size: 100%;
+            font-weight: inherit;
+            line-height: inherit;
+            letter-spacing: inherit;
+            color: inherit;
+            margin: 0;
+            padding: 0;
+        }
+
+        button, select { text-transform: none; }
+        button, input:where([type='button']), input:where([type='reset']), input:where([type='submit']) {
+            -webkit-appearance: button;
+            background-color: transparent;
+            background-image: none;
+        }
+
+        :-moz-focusring { outline: auto; }
+        :-moz-ui-invalid { box-shadow: none; }
+        progress { vertical-align: baseline; }
+
+        ::-webkit-inner-spin-button, ::-webkit-outer-spin-button { height: auto; }
+        [type='search'] {
+            -webkit-appearance: textfield;
+            outline-offset: -2px;
+        }
+        ::-webkit-search-decoration { -webkit-appearance: none; }
+        ::-webkit-file-upload-button {
+            -webkit-appearance: button;
+            font: inherit;
+        }
+        summary { display: list-item; }
+
+        blockquote, dl, dd, h1, h2, h3, h4, h5, h6, hr, figure, p, pre {
+            margin: 0;
+        }
+        fieldset { margin: 0; padding: 0; }
+        legend { padding: 0; }
+        ol, ul, menu { list-style: none; margin: 0; padding: 0; }
+        dialog { padding: 0; }
+        textarea { resize: vertical; }
+        input::placeholder, textarea::placeholder {
+            opacity: 1;
+            color: #9ca3af;
+        }
+        button, [role="button"] { cursor: pointer; }
+        :disabled { cursor: default; }
+
+        img, svg, video, canvas, audio, iframe, embed, object {
+            display: block;
+            vertical-align: middle;
+        }
+        img, video { max-width: 100%; height: auto; }
+        [hidden] { display: none; }
+
+        /* ===== Змінні ===== */
+        :root {
+            --gjs-t-color-primary: #39ff14;
+        }
+
+        /* ===== Основа ===== */
+        .body-root {
+            font-family: Inter, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: #000;
+            color: #fff;
+        }
+
+        .background-layer {
+            position: relative;
+            min-height: 100vh;
+            background-color: #0a0a0a;
+            overflow-x: hidden;
+        }
+
+        .glow-accent-top {
+            pointer-events: none;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -2.5rem;
+            margin: 0 auto;
+            max-width: 64rem;
+            height: 10rem;
+            background-image: linear-gradient(to right, rgba(57, 255, 20, 0.2), rgba(0, 229, 255, 0.1), rgba(0, 229, 255, 0));
+            filter: blur(40px);
+        }
+
+        .glow-accent-corner {
+            pointer-events: none;
+            position: absolute;
+            right: 0;
+            top: 10rem;
+            width: 16rem;
+            height: 16rem;
+            background-color: rgba(255, 58, 167, 0.1);
+            filter: blur(64px);
+            border-radius: 9999px;
+        }
+
+        .glow-accent-bottom {
+            pointer-events: none;
+            position: absolute;
+            left: 2.5rem;
+            bottom: 0;
+            width: 18rem;
+            height: 18rem;
+            background-color: rgba(0, 229, 255, 0.1);
+            filter: blur(64px);
+            border-radius: 9999px;
+        }
+
+        .header-bar {
+            width: 100%;
+            background-color: #000;
+            border-bottom: 1px solid #111827;
+        }
+
+        .header-container {
+            margin: 0 auto;
+            max-width: 48rem;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+        }
+
+        .heading-registration {
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.025em;
+            filter: drop-shadow(0 0 8px rgba(57, 255, 20, 0.3));
+            font-size: 3.5rem;
+        }
+
+        .heading-neon-layer {
+            background: linear-gradient(to right, var(--gjs-t-color-primary), var(--gjs-t-color-primary), rgba(57, 255, 20, 0));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header-subtitle {
+            margin-top: 0.75rem;
+            font-size: 1.25rem;
+            line-height: 1.75rem;
+            color: #9ca3af;
+            max-width: 36rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .main-content {
+            margin: 0 auto;
+            max-width: 48rem;
+            padding: 3rem 1.5rem;
+        }
+
+        .registration-section {
+            margin: 0 auto;
+            max-width: 44rem;
+        }
+
+        .form-card {
+            border: 1px solid #1f2937;
+            background-color: rgba(11, 11, 12, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 0.75rem;
+            padding: 2.5rem;
+            box-shadow: 0 0 0 1px rgba(31, 41, 55, 0.8);
+        }
+
+        .form-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .form-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 700;
+            font-size: 32px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--gjs-t-color-primary);
+            filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.25));
+        }
+
+        .accent-divider {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #1f2937, rgba(31, 41, 55, 0));
+        }
+
+        /* Стиль для повідомлення про помилку */
+        .error-message {
+            color: #ff6b6b;
+            background-color: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff6b6b;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .registration-form {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .input-group-login,
+        .input-group-password {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .label-login,
+        .label-password {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #d1d5db;
+        }
+
+        .input-wrapper-login,
+        .input-wrapper-password {
+            position: relative;
+        }
+
+        .input-login,
+        .input-password {
+            width: 100%;
+            border: 1px solid #1f2937;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: #f3f4f6;
+            border-radius: 0.5rem;
+            padding: 0.9rem 1.125rem;
+            font-size: 1rem;
+            outline: none;
+            transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 0 0 1px rgba(31, 41, 55, 0.9);
+        }
+
+        .input-login:focus,
+        .input-password:focus {
+            border-color: var(--gjs-t-color-primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5), inset 0 0 0 1px rgba(57, 255, 20, 0.25);
+        }
+
+        .input-login:hover,
+        .input-password:hover {
+            border-color: var(--gjs-t-color-primary);
+        }
+
+        .input-login::placeholder,
+        .input-password::placeholder {
+            color: #6b7280;
+        }
+
+        .input-accent-line {
+            pointer-events: none;
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            height: 0.125rem;
+            width: 0;
+            background: linear-gradient(to right, #39ff14, rgba(57, 255, 20, 0));
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-wrapper-login:focus-within .input-accent-line,
+        .input-wrapper-password:focus-within .input-accent-line {
+            width: 100%;
+        }
+
+        .divider-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .divider-line-left,
+        .divider-line-right {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #1f2937, rgba(31, 41, 55, 0));
+        }
+
+        .divider-label {
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .primary-submit-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            letter-spacing: 0.025em;
+            background-image: linear-gradient(to right, #111827, #0b0f14, rgba(11, 15, 20, 0));
+            color: #f3f4f6;
+            border: 1px solid #1f2937;
+            transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .primary-submit-button:hover {
+            border-color: var(--gjs-t-color-primary);
+            color: #fff;
+        }
+
+        .primary-submit-button:focus {
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5), 0 0 20px rgba(57, 255, 20, 0.25);
+        }
+
+        .helper-links-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding-top: 1rem;
+        }
+
+        .helper-link-login {
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+        }
+
+        .helper-link-login:hover {
+            text-decoration: underline;
+            text-decoration-color: var(--gjs-t-color-primary);
+            text-underline-offset: 4px;
+        }
+
+        .security-note {
+            margin-top: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 0.75rem;
+            line-height: 1.625;
+            color: #6b7280;
+        }
+
+        /* ===== Адаптивність ===== */
+        @media (max-width: 992px) {
+            .header-container {
+                padding: 2.5rem 1.25rem;
+            }
+            .main-content {
+                padding: 2.5rem 1.25rem;
+            }
+            .form-card {
+                padding: 2rem;
+            }
+            .registration-section {
+                max-width: 40rem;
+            }
+            .registration-form {
+                gap: 1.75rem;
+            }
+            .heading-registration {
+                font-size: 2.8rem;
+            }
+            .header-subtitle {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-container {
+                padding: 2rem 1rem;
+            }
+            .main-content {
+                padding: 2rem 1rem;
+            }
+            .form-card {
+                padding: 1.5rem;
+            }
+            .registration-section {
+                max-width: 100%;
+            }
+            .registration-form {
+                gap: 1.5rem;
+            }
+            .primary-submit-button {
+                padding: 0.9rem 1.25rem;
+                font-size: 0.95rem;
+            }
+            .heading-registration {
+                font-size: 2.2rem;
+            }
+            .header-subtitle {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="body-root">
+<div class="background-layer">
+    <div class="glow-accent-top"></div>
+    <div class="glow-accent-corner"></div>
+    <div class="glow-accent-bottom"></div>
+
+    <header class="header-bar">
+        <div class="header-container">
+            <h1 class="heading-registration">
+                <span class="heading-neon-layer">Реєстрація</span>
+            </h1>
+            <p class="header-subtitle">Створіть свій новий акаунт</p>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="registration-section">
+            <div class="form-card">
+                <div class="form-title-row">
+                    <h2 class="form-title">Створити акаунт</h2>
+                    <div class="accent-divider"></div>
+                </div>
+
+                <!-- Блок для виведення помилки -->
+                <div th:if="${error}" class="error-message">
+                    <p th:text="${error}">Повідомлення про помилку</p>
+                </div>
+
+                <form method="post" th:action="@{/register}" class="registration-form">
+                    <!-- Поле Login -->
+                    <div class="input-group-login">
+                        <label for="login" class="label-login">Логін</label>
+                        <div class="input-wrapper-login">
+                            <input type="text" id="login" name="login" required
+                                   autocomplete="username"
+                                   placeholder="yourname"
+                                   class="input-login" />
+                            <span class="input-accent-line"></span>
+                        </div>
+                    </div>
+
+                    <!-- Поле Password -->
+                    <div class="input-group-password">
+                        <label for="password" class="label-password">Пароль</label>
+                        <div class="input-wrapper-password">
+                            <input type="password" id="password" name="password" required
+                                   autocomplete="new-password"
+                                   placeholder="••••••••"
+                                   class="input-password" />
+                            <span class="input-accent-line"></span>
+                        </div>
+                    </div>
+
+                    <!-- Кнопка реєстрації -->
+                    <button type="submit" class="primary-submit-button">
+                        Зареєструватися
+                    </button>
+
+                    <!-- Посилання на вхід -->
+                    <div class="helper-links-row">
+                        <a href="/login" class="helper-link-login">
+                            Вже маєте акаунт? Увійдіть
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Нотатка безпеки -->
+            <div class="security-note">
+                <img alt="Secure" width="16" height="16"
+                     src="https://api.iconify.design/lucide-shield-check.svg?color=%235ac18e" />
+                <p class="security-copy">
+                    Ваші дані зашифровані. Ми ніколи не передаємо ваші логіни третім особам.
+                </p>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

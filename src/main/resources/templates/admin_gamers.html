@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Адмінка - Гравці</title>
+    <style>
+        body { font-family: sans-serif; background: #111; color: #eee; padding: 20px; }
+        table { border-collapse: collapse; width: 100%; background: #222; }
+        th, td { border: 1px solid #444; padding: 8px; text-align: left; }
+        th { background: #333; }
+        a, button { color: #0f0; text-decoration: none; }
+        button { background: #333; border: 1px solid #0f0; padding: 5px 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<h1>Управління гравцями</h1>
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Логін</th>
+        <th>Адмін</th>
+        <th>Дії</th>
+    </tr>
+    <tr th:each="gamer : ${gamers}">
+        <td th:text="${gamer.id}">1</td>
+        <td th:text="${gamer.login}">user</td>
+        <td>
+            <form th:action="@{/admin/gamers/save}" method="post">
+                <input type="hidden" name="id" th:value="${gamer.id}" />
+                <input type="checkbox" name="admin" th:checked="${gamer.admin}" onchange="this.form.submit()" />
+            </form>
+        </td>
+        <td>
+            <form th:action="@{'/admin/gamers/delete/' + ${gamer.id}}" method="post">
+                <button type="submit">Видалити</button>
+            </form>
+        </td>
+    </tr>
+</table>
+<br/>
+<a href="/admin/games">Перейти до ігор</a> | <a href="/home">На головну</a>
+</body>
+</html>
